@@ -73,6 +73,7 @@ label.rot{display:block;font-size:13px;font-weight:600;color:var(--suave);margin
 .slot .vazio{font-weight:700;color:var(--roxo);text-align:center;padding:0 10px}
 .slot .vazio svg{display:block;margin:0 auto 6px}
 .slot.feita{border-style:solid;border-color:var(--ok)}
+.slot-tap{aspect-ratio:4/3;margin-top:0}
 .slot .refazer{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);z-index:1;background:rgba(0,0,0,.6);color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:4px 12px;white-space:nowrap}
 .estados{display:grid;gap:8px}
 .estados button{border:1.5px solid var(--linha);background:var(--cartao);border-radius:12px;padding:12px 14px;text-align:left;font-weight:600;min-height:50px}
@@ -119,9 +120,11 @@ input[type=file]{display:none}
         <button class="slot" type="button" id="slotZOOM" data-p="ZOOM"><span class="plat">Zoom</span><span class="vazio"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8h3l2-3h8l2 3h3v12H3z"/><circle cx="12" cy="13" r="4"/></svg>Tirar foto</span></button>
         <button class="slot" type="button" id="slotMEET" data-p="MEET"><span class="plat">Meet</span><span class="vazio"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8h3l2-3h8l2 3h3v12H3z"/><circle cx="12" cy="13" r="4"/></svg>Tirar foto</span></button>
       </div>
+      <button class="slot slot-tap" type="button" id="slotTAP" data-p="TAP" hidden><span class="plat">Tap Scheduler</span><span class="vazio"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8h3l2-3h8l2 3h3v12H3z"/><circle cx="12" cy="13" r="4"/></svg>Foto do Tap mostrando a reserva</span></button>
+      <input type="file" id="arqTAP" accept="image/*" capture="environment">
       <input type="file" id="arqZOOM" accept="image/*" capture="environment">
       <input type="file" id="arqMEET" accept="image/*" capture="environment">
-      <p class="aviso">Foto da tela da sala com a reunião aberta, como no app de Vistoria.</p>
+      <p class="aviso" id="avisoFoto">Foto da tela da sala com a reunião aberta, como no app de Vistoria.</p>
     </div>
     <div class="bloco">
       <label class="rot">Como está a sala</label>
@@ -129,8 +132,8 @@ input[type=file]{display:none}
         <button type="button" data-e="ok">Funcionando<small>Zoom e Meet testados (as duas fotos)</small></button>
         <button type="button" data-e="reparo">Funciona, mas precisa de reparo<small>Fotos + comentário do problema</small></button>
         <button type="button" data-e="manutencao">Precisa de manutenção (bloqueio de sala)<small>Comentário obrigatório</small></button>
-        <button type="button" data-e="ocupada">Sala ocupada<small>Sem fotos</small></button>
-        <button type="button" data-e="restrito">Acesso restrito<small>Sem fotos</small></button>
+        <button type="button" data-e="ocupada">Sala ocupada<small>Foto do Tap Scheduler com a reserva + quem está usando</small></button>
+        <button type="button" data-e="restrito">Acesso restrito<small>Sem fotos · comentário com o motivo</small></button>
       </div>
     </div>
     <div class="bloco">
@@ -328,7 +331,10 @@ function abreSala(s) {
 }
 function fechaSala() { $('sala').classList.remove('aberta'); ATUAL = null; }
 function pintaSala() {
-  ['ZOOM', 'MEET'].forEach(function (p) {
+  var e0 = ATUAL.estado, soTap = e0 === 'ocupada', semFoto = e0 === 'restrito';
+  document.querySelector('#sala .fotos').hidden = soTap || semFoto; $('slotTAP').hidden = !soTap;
+  $('avisoFoto').textContent = soTap ? 'Foto do Tap Scheduler mostrando a reserva da sala.' : (semFoto ? 'Acesso restrito: sem fotos. Escreva o motivo no comentário.' : 'Foto da tela da sala com a reunião aberta, como no app de Vistoria.');
+  ['ZOOM', 'MEET', 'TAP'].forEach(function (p) {
     var sl = $('slot' + p), f = ATUAL.fotos[p], img = sl.querySelector('img'), rf = sl.querySelector('.refazer');
     if (f) { if (!img) { img = document.createElement('img'); img.alt = 'Foto ' + p; sl.insertBefore(img, sl.firstChild); } img.src = f.d; sl.classList.add('feita'); if (!rf) { rf = document.createElement('span'); rf.className = 'refazer'; rf.textContent = 'Tirar de novo'; sl.appendChild(rf); } sl.querySelector('.vazio').hidden = true; }
     else { if (img) img.remove(); if (rf) rf.remove(); sl.classList.remove('feita'); sl.querySelector('.vazio').hidden = false; }
@@ -343,7 +349,7 @@ function comprime(arq) {
     im.src = url;
   });
 }
-['ZOOM', 'MEET'].forEach(function (p) {
+['ZOOM', 'MEET', 'TAP'].forEach(function (p) {
   $('slot' + p).onclick = function () { if (!sessaoAtual()) { fechaSala(); telaLogin(true); return; } $('arq' + p).value = ''; $('arq' + p).click(); };
   $('arq' + p).onchange = function () {
     var a = this.files && this.files[0]; if (!a || !ATUAL) return; var s = sessaoAtual();
@@ -359,7 +365,12 @@ $('salaSalvar').onclick = function () {
   var e = ATUAL.estado, temZ = !!ATUAL.fotos.ZOOM, temM = !!ATUAL.fotos.MEET;
   if ((e === 'ok' || e === 'reparo') && !(temZ && temM)) { caixa({ titulo: 'Faltam fotos', msg: 'Tire as fotos do ' + (!temZ && !temM ? 'Zoom e do Meet' : (!temZ ? 'Zoom' : 'Meet')) + ' antes de salvar.' }); return; }
   if ((e === 'reparo' || e === 'manutencao') && !ATUAL.comentario) { caixa({ titulo: 'Falta o comentário', msg: 'Descreva o problema da sala.' }); return; }
-  if (e === 'ocupada' || e === 'restrito') ATUAL.fotos = {};
+  if (e === 'ocupada' && !ATUAL.fotos.TAP) { caixa({ titulo: 'Falta a foto do Tap', msg: 'Fotografe o Tap Scheduler mostrando a reserva da sala.' }); return; }
+  if (e === 'ocupada' && !ATUAL.comentario) { caixa({ titulo: 'Falta o comentário', msg: 'Escreva quem está usando a sala.' }); return; }
+  if (e === 'restrito' && !ATUAL.comentario) { caixa({ titulo: 'Falta o comentário', msg: 'Escreva o motivo do acesso restrito.' }); return; }
+  if (e === 'ocupada') ATUAL.fotos = { TAP: ATUAL.fotos.TAP };
+  else if (e === 'restrito') ATUAL.fotos = {};
+  else delete ATUAL.fotos.TAP;
   ATUAL.t = Date.now(); ATUAL.sessao = s.id;
   salaSet(ATUAL).then(function () { fechaSala(); telaLista(); })
     .catch(function () { caixa({ titulo: 'O celular está sem espaço', msg: 'Gere o pacote agora para não perder as salas feitas.' }); });

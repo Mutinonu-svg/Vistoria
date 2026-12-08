@@ -1,6 +1,6 @@
 /* Vistoria offline A&V: guarda o app no aparelho para abrir sem internet.
    Ao publicar uma versão nova do index.html, troque o número abaixo (v1 -> v2...). */
-var CACHE = 'vistoria-offline-v1';
+var CACHE = 'vistoria-offline-v2';
 var ARQUIVOS = ['./', './index.html', './manifest.webmanifest', './icone-192.png', './icone-512.png', './icone-maskable-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ARQUIVOS); }).then(function () { return self.skipWaiting(); }));
