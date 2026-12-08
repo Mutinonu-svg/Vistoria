@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#820AD1">
+<title>Vistoria offline · A&amp;V</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vistoria">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{
+  --roxo:#820AD1; --roxo-esc:#2B0A3D; --fundo:#F6F3FA; --cartao:#FFFFFF; --tinta:#1F1A24; --suave:#6B6275;
+  --linha:#E4DCEE; --ok:#12805C; --ok-f:#E6F4EE; --amb:#B45309; --amb-f:#FDF1E3; --verm:#B42318; --verm-f:#FCEBEA;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --fundo:#16111C; --cartao:#211A29; --tinta:#F2EDF7; --suave:#B3A9BF; --linha:#3A3045; --ok-f:#123528; --amb-f:#3A2812; --verm-f:#3D1715; color-scheme:dark; }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--fundo);color:var(--tinta);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--roxo);outline-offset:2px}
+.topo{position:sticky;top:0;z-index:5;background:var(--roxo-esc);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 12px}
+.topo h1{margin:0;font-size:18px;font-weight:700;letter-spacing:.01em}
+.topo .sub{font-size:13px;opacity:.8;margin-top:2px}
+.topo .sessao{float:right;font-size:12px;background:rgba(255,255,255,.12);border-radius:999px;padding:4px 10px;margin-top:2px}
+.topo .sessao.alerta{background:#F59E0B;color:#2B0A3D;font-weight:700}
+main{max-width:640px;margin:0 auto;padding:14px 14px 0}
+.bloco{background:var(--cartao);border:1px solid var(--linha);border-radius:16px;padding:14px;margin-bottom:12px}
+label.rot{display:block;font-size:13px;font-weight:600;color:var(--suave);margin:0 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--linha);background:transparent;border-radius:999px;padding:8px 14px;font-weight:600;font-size:15px;min-height:42px}
+.chip.on{background:var(--roxo);border-color:var(--roxo);color:#fff}
+.chip small{font-weight:500;opacity:.75;margin-left:4px}
+.salas{list-style:none;margin:0;padding:0}
+.salas li{border-top:1px solid var(--linha)}
+.salas li:first-child{border-top:0}
+.salas button{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;text-align:left;padding:13px 2px;min-height:56px}
+.salas .nome{flex:1;font-size:17px;font-weight:600}
+.est{font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.est.ok{background:var(--ok-f);color:var(--ok)} .est.ocupada,.est.restrito{background:var(--amb-f);color:var(--amb)} .est.manutencao,.est.reparo{background:var(--verm-f);color:var(--verm)} .est.falta{color:var(--suave);border:1px dashed var(--linha)}
+.prog{height:8px;border-radius:999px;background:var(--linha);overflow:hidden;margin-top:10px}
+.prog i{display:block;height:100%;background:var(--ok);width:0}
+.rodape{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--cartao);border-top:1px solid var(--linha);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;justify-content:center}
+.rodape .principal{flex:1;max-width:612px}
+.bt{border:0;border-radius:14px;padding:14px 18px;font-weight:700;font-size:16px;min-height:52px}
+.bt.principal{background:var(--roxo);color:#fff}
+.bt.sec{background:transparent;border:1.5px solid var(--linha)}
+.bt.perigo{background:var(--verm);color:#fff}
+.bt:disabled{opacity:.45}
+.campo{width:100%;border:1.5px solid var(--linha);background:var(--cartao);border-radius:12px;padding:13px 14px;font-size:16px}
+.campo:focus{border-color:var(--roxo);outline:none}
+/* tela da sala */
+.sala{position:fixed;inset:0;z-index:10;background:var(--fundo);overflow:auto;display:none;padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+.sala.aberta{display:block}
+.sala .cab{position:sticky;top:0;background:var(--roxo-esc);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 12px;display:flex;align-items:center;gap:10px;z-index:2}
+.sala .cab button{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:10px;padding:8px 12px;font-weight:700}
+.sala .cab .t{flex:1;min-width:0}
+.sala .cab .t b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sala .cab .t span{font-size:13px;opacity:.8}
+.fotos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.slot{position:relative;aspect-ratio:3/4;border-radius:16px;border:2px dashed var(--roxo);background:var(--cartao);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;padding:0;width:100%}
+.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slot .plat{position:absolute;top:8px;left:8px;z-index:1;background:var(--roxo);color:#fff;font-weight:800;font-size:13px;border-radius:8px;padding:3px 9px}
+.slot .vazio{font-weight:700;color:var(--roxo);text-align:center;padding:0 10px}
+.slot .vazio svg{display:block;margin:0 auto 6px}
+.slot.feita{border-style:solid;border-color:var(--ok)}
+.slot .refazer{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);z-index:1;background:rgba(0,0,0,.6);color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:4px 12px;white-space:nowrap}
+.estados{display:grid;gap:8px}
+.estados button{border:1.5px solid var(--linha);background:var(--cartao);border-radius:12px;padding:12px 14px;text-align:left;font-weight:600;min-height:50px}
+.estados button.on{border-color:var(--roxo);box-shadow:inset 0 0 0 1.5px var(--roxo)}
+.estados button small{display:block;font-weight:500;color:var(--suave);font-size:13px}
+input[type=file]{display:none}
+.aviso{font-size:14px;color:var(--suave);margin:8px 2px 0}
+/* caixa do app */
+.cx{position:fixed;inset:0;z-index:50;background:rgba(17,8,30,.55);display:flex;align-items:center;justify-content:center;padding:18px}
+.cx .bx{background:var(--cartao);border-radius:18px;max-width:420px;width:100%;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.cx h3{margin:0 0 8px;font-size:18px}
+.cx p{margin:0 0 14px;color:var(--suave)}
+.cx .bts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.login{max-width:420px;margin:8vh auto 0}
+.login h2{font-size:24px;margin:0 0 4px}
+.login p{color:var(--suave);margin:0 0 18px}
+.login .campo{margin-bottom:12px}
+.erro{color:var(--verm);font-weight:600;font-size:14px;min-height:20px;margin:0 0 8px}
+@media (prefers-reduced-motion: reduce){ *{transition:none!important;animation:none!important} }
+</style>
+</head>
+<body>
+
+<div class="topo" id="topo" hidden>
+  <span class="sessao" id="sessaoInfo"></span>
+  <h1>Vistoria offline</h1>
+  <div class="sub" id="quem"></div>
+</div>
+
+<main id="app"></main>
+
+<div class="rodape" id="rodape" hidden>
+  <button class="bt principal" id="btPacote" type="button">Gerar pacote</button>
+</div>
+
+<div class="sala" id="sala" role="dialog" aria-modal="true" aria-labelledby="salaNome">
+  <div class="cab">
+    <button type="button" id="salaVoltar" aria-label="Voltar para a lista">Voltar</button>
+    <div class="t"><b id="salaNome"></b><span id="salaLocal"></span></div>
+  </div>
+  <main>
+    <div class="bloco">
+      <div class="fotos">
+        <button class="slot" type="button" id="slotZOOM" data-p="ZOOM"><span class="plat">Zoom</span><span class="vazio"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8h3l2-3h8l2 3h3v12H3z"/><circle cx="12" cy="13" r="4"/></svg>Tirar foto</span></button>
+        <button class="slot" type="button" id="slotMEET" data-p="MEET"><span class="plat">Meet</span><span class="vazio"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8h3l2-3h8l2 3h3v12H3z"/><circle cx="12" cy="13" r="4"/></svg>Tirar foto</span></button>
+      </div>
+      <input type="file" id="arqZOOM" accept="image/*" capture="environment">
+      <input type="file" id="arqMEET" accept="image/*" capture="environment">
+      <p class="aviso">Foto da tela da sala com a reunião aberta, como no app de Vistoria.</p>
+    </div>
+    <div class="bloco">
+      <label class="rot">Como está a sala</label>
+      <div class="estados" id="estados">
+        <button type="button" data-e="ok">Funcionando<small>Zoom e Meet testados (as duas fotos)</small></button>
+        <button type="button" data-e="reparo">Funciona, mas precisa de reparo<small>Fotos + comentário do problema</small></button>
+        <button type="button" data-e="manutencao">Precisa de manutenção (bloqueio de sala)<small>Comentário obrigatório</small></button>
+        <button type="button" data-e="ocupada">Sala ocupada<small>Sem fotos</small></button>
+        <button type="button" data-e="restrito">Acesso restrito<small>Sem fotos</small></button>
+      </div>
+    </div>
+    <div class="bloco">
+      <label class="rot" for="salaCom">Comentário</label>
+      <textarea class="campo" id="salaCom" rows="3" placeholder="Problema encontrado, observação…"></textarea>
+    </div>
+  </main>
+  <div class="rodape" style="z-index:11">
+    <button class="bt principal" id="salaSalvar" type="button">Salvar sala</button>
+  </div>
+</div>
+
+<script>
+(function () {
+'use strict';
+/* ===== Configuração ===== */
+var SENHA_IMPRESSAO = 'e61fbebc';           /* impressão da senha padrão (a senha não fica no arquivo) */
+var SESSAO_MS = 2 * 60 * 60 * 1000;          /* 2 horas, como no Okta */
+var AVISO_MS = 10 * 60 * 1000;               /* aviso 10 min antes */
+var FOTO_MAX = 1280, FOTO_Q = 0.6;
+var VERSAO = 1;
+var CATALOGO = [
+'São Paulo|HQ1|Térreo|Auditório,Day One',
+'São Paulo|HQ1|2nd|Atenta,Cronno,Hagen,Horadric,Hyoga,Modo Rua,Mordor,Neverland,Shun,Sr. Barriga,Stevie,Tyron',
+'São Paulo|HQ1|2nd Mezzanine|Bills,Eng. Productivity,Lusa,Vulcano',
+'São Paulo|HQ1|4th|Bezos,Hickey,Lasseter,Lovelace,Torvalds,Turing,Creative Lab,Kare,Sandberg',
+'São Paulo|HQ1|4th Mezzanine|Ariely,CorpSec,Create,Disney,Ideation,Imagine,Musk',
+'São Paulo|HQ1|6th|Caixinha,California,Descomplica,Flying Saucer,Galhardo,Geladeira,Rataria,Salinha,Sauna,TED,Wow',
+'São Paulo|HQ1|6th Mezzanine|Brigadeiro,Lost,Marie,Sequoia,Ux',
+'São Paulo|HQ1|8th|Customer Love,Efficiency,Empowerment,Frugality,High Performance,Hunger,Infinite Game,Purple Revolution,Simplicity,Somos Roxo,Transparency,Treasury',
+'São Paulo|HQ2|1st|Day One',
+'São Paulo|HQ2|3rd|Minded,Open',
+'São Paulo|HQ2|4th|MoveFast,Stand Up',
+'São Paulo|HQ2|5th|Roxinho,SóVejoRoxo,Violeta',
+'São Paulo|HQ2|6th|Breakers,No Limits,Record',
+'São Paulo|HQ2|7th|REVOLUTIONARY',
+'São Paulo|HQ2|8th|O caminho está livre,Pinacoteca,A Deus porta-giratória',
+'São Paulo|HQ2|10th|AsteriscoNão,Sala de Verdade',
+'São Paulo|HQ2|11th|Gratidão,Nozes',
+'São Paulo|HQ2|12th|Minions,Partyparrot,Tour,Berro',
+'São Paulo|HQ2|13th|Boa,Deboas',
+'São Paulo|HQ2|14th|Inconformado',
+'São Paulo|HQ2|16th|Meteor',
+'São Paulo|SPARK|Térreo|Aurora,Big Bang,Boreal,Cometa,Day One,Iris,Juno',
+'São Paulo|SPARK|1st|Ada Lovelace,Albert Einstein,Antonieta de Barros,Catarina Paraguaçu,Enedina Marques,Frida Kahlo,Galileu Galilei,Machado de Assis,Nina Simone,Nubankers,Rosa Parks,Valentina Vladimirovna',
+'São Paulo|SPARK|2nd|Hala,Asgard,Kronos,Mercurio,Naboo,Netuno,Pandora,Urano,Venus',
+'São Paulo|SPARK|3rd|Amazonita,Ametista,Brasilianita,Citrino,Diamante,Esmeralda,Hematita,Ônix,Pedacinho,Quartzo,Safira,Turmalina,Turquesa',
+'São Paulo|Capote 210|20th|Folds Of Time,Lightyear,Matrix Layer,Osbervatory,Simulation',
+'São Paulo|Capote 210|19th|Convergence,Cosmic Web,Edge Of Reality,Time Paradox',
+'São Paulo|Capote 210|18th|Butterfly Effect,Mirror Dimensions,Next Chapter,String Theory,The Void,Wormhole',
+'São Paulo|Capote 210|17th|Deep Violet,Global Mindset',
+'São Paulo|Capote 210|16th|Bhag,Dream Big,No Asterisk,Optimization,The Card,Violet Force',
+'São Paulo|Capote 210|15th|Code Nu,Feature Lab,Vector',
+'São Paulo|Capote 210|14th|Culture,Fanatic Horizon,Multiverse One,Ninho,Parallel World,Singularity,The Best Job Of Our Lives',
+'São Paulo|Capote 210|13th|Future State,Nu Era,Together,Turbo Box',
+'São Paulo|Capote 210|12th|Bold Vision,Celestial,Holodeck,Imagination',
+'São Paulo|Capote 210|11th|Empower Hub,Galáxia,Inclusion Way,NPS Lab,Quality Core,Start',
+'São Paulo|Capote 210|10th|Connection Port,Golden Moment,Purple Beam',
+'São Paulo|Capote 210|9th|ASSET,Clients Orbit',
+'São Paulo|Capote 210|8th|Fanatic Pulse',
+'São Paulo|Capote 210|7th|Beta,Data Driven,First Brick,Vácuo,Xpeer Galaxy',
+'São Paulo|Capote 210|6th|Surprise Protocol,Cosmos',
+'São Paulo|Capote 210|5th|Andromeda,Disruptive Wave,Impact Factor,Nucleus,Visionary Core,Beyond Limits',
+'São Paulo|Capote 210|4th|Rebel Alliance,Magic Purple',
+'São Paulo|Capote 210|3rd|Blank Canvas',
+'São Paulo|Capote 210|2nd|Hunger Zone,Nuniverse',
+'São Paulo|Capote 210|1st|Founders Garage',
+'São Paulo|Capote 210|Térreo|Moonshot,Eureka,Sandbox',
+'Campinas|Campinas|Mezzanine|14 Bis,Airspeed,Altimeter,Concourse,Control Tower,Flight Plan,Full Throttle,Gate VCP,Jetbridge,Jetstream,Layover,Lift,Purple Horizon,Skybridge,Skyline,Supersonic,Tailwind,The Hangar,Touchdown,Vector,Winglet',
+'Campinas|Campinas|Térreo|Floor Anhanguera,Backbone,Bandeirantes,Beep Beep,Caboose,Convoy,Crossroad,Day One,Dom Pedro I,Exit 19,Fast Lane,First Gear,Future Route,High Beam,Highway Valley,Mainline,Maria Fumaça,Multiverse Tunnel,Northbound,Pit Stop,Platform 01,Railway Line,Shunter,Silicon Road,Supercharge,The Beltway,The Toll,Top Speed,Zeferino Tech',
+'Rio de Janeiro|Rio de Janeiro|20th|Altinha,Arpoador,Aquele Abraço,Bixcoito,Calçadão,Cidade Maravilhosa,Mirante,Wave',
+'Rio de Janeiro|Rio de Janeiro|19th|Botafogo,Copacabana,Leblon,Irajá,Madureira,Rocinha,Vidigal,Araçari',
+'Rio de Janeiro|Rio de Janeiro|12th|Beija Flor,Jequitibá',
+'Rio de Janeiro|Rio de Janeiro|11th|Day 1,Corcovado,Pão de Açucar'
+];
+var ROTULO = { ok: 'Feita', reparo: 'Reparo', manutencao: 'Manutenção', ocupada: 'Ocupada', restrito: 'Restrito' };
+
+/* ===== Catálogo ===== */
+var CAT = {}, ORDEM = {};
+CATALOGO.forEach(function (l) {
+  var p = l.split('|'), c = p[0], pr = p[1], a = p[2], salas = p[3].split(',');
+  if (!CAT[c]) { CAT[c] = {}; ORDEM[c] = []; }
+  if (!CAT[c][pr]) { CAT[c][pr] = {}; ORDEM[c].push(pr); CAT[c][pr].__andares = []; }
+  CAT[c][pr][a] = salas; CAT[c][pr].__andares.push(a);
+});
+
+/* ===== Utilidades ===== */
+function fnv(s) { var h = 0x811c9dc5; var b = new TextEncoder().encode(String(s)); for (var i = 0; i < b.length; i++) { h ^= b[i]; h = Math.imul(h, 0x01000193) >>> 0; } return ('0000000' + h.toString(16)).slice(-8); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function hoje() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function hora(t) { var d = new Date(t); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+function chave(c, p, a, s) { return [hoje(), c, p, a, s].join('|'); }
+function $(id) { return document.getElementById(id); }
+
+/* Caixa do próprio app (nunca o alerta do navegador) */
+function caixa(o) {
+  var ov = document.createElement('div'); ov.className = 'cx';
+  ov.innerHTML = '<div class="bx" role="alertdialog" aria-modal="true"><h3>' + esc(o.titulo) + '</h3>' + (o.html || '<p>' + esc(o.msg || '') + '</p>') + '<div class="bts">' + (o.nao ? '<button class="bt sec" data-r="nao" type="button">' + esc(o.nao) + '</button>' : '') + '<button class="bt ' + (o.perigo ? 'perigo' : 'principal') + '" data-r="sim" type="button">' + esc(o.sim || 'OK') + '</button></div></div>';
+  document.body.appendChild(ov);
+  var b = ov.querySelector('[data-r="sim"]'); setTimeout(function () { b.focus(); }, 30);
+  ov.addEventListener('click', function (e) { var r = e.target.getAttribute && e.target.getAttribute('data-r'); if (!r) return; ov.remove(); if (r === 'sim' && o.aoSim) o.aoSim(); if (r === 'nao' && o.aoNao) o.aoNao(); });
+}
+
+/* ===== Armazenamento no celular (IndexedDB; se não houver, fica na memória) ===== */
+var DB = null, MEM = { salas: {}, kv: {} }, SEM_DB = false;
+function abreDB() {
+  return new Promise(function (ok) {
+    try {
+      var r = indexedDB.open('vistoriaOfflineAV', 1);
+      r.onupgradeneeded = function () { var d = r.result; d.createObjectStore('salas', { keyPath: 'k' }); d.createObjectStore('kv'); };
+      r.onsuccess = function () { DB = r.result; ok(); };
+      r.onerror = function () { SEM_DB = true; ok(); };
+    } catch (e) { SEM_DB = true; ok(); }
+  });
+}
+function tx(loja, modo, fn) { return new Promise(function (ok, er) { var t = DB.transaction(loja, modo), s = t.objectStore(loja), res = fn(s); t.oncomplete = function () { ok(res && res.result !== undefined ? res.result : undefined); }; t.onerror = function () { er(t.error); }; }); }
+function kvGet(k) { if (SEM_DB) return Promise.resolve(MEM.kv[k]); return tx('kv', 'readonly', function (s) { return s.get(k); }); }
+function kvSet(k, v) { if (SEM_DB) { MEM.kv[k] = v; return Promise.resolve(); } return tx('kv', 'readwrite', function (s) { s.put(v, k); }); }
+function salaGet(k) { if (SEM_DB) return Promise.resolve(MEM.salas[k]); return tx('salas', 'readonly', function (s) { return s.get(k); }); }
+function salaSet(r) { if (SEM_DB) { MEM.salas[r.k] = r; return Promise.resolve(); } return tx('salas', 'readwrite', function (s) { s.put(r); }); }
+function salasTodas() { if (SEM_DB) return Promise.resolve(Object.keys(MEM.salas).map(function (k) { return MEM.salas[k]; })); return tx('salas', 'readonly', function (s) { return s.getAll(); }); }
+function salasApaga(ks) { if (SEM_DB) { ks.forEach(function (k) { delete MEM.salas[k]; }); return Promise.resolve(); } return tx('salas', 'readwrite', function (s) { ks.forEach(function (k) { s.delete(k); }); }); }
+
+/* ===== Sessão de 2 horas ===== */
+var EST = { email: '', sessoes: [], cid: '', pred: '', andar: '', feitos: {} }, avisou = false;
+function sessaoAtual() { var s = EST.sessoes[EST.sessoes.length - 1]; return s && Date.now() < s.fim ? s : null; }
+function telaLogin(soSenha) {
+  $('topo').hidden = true; $('rodape').hidden = true;
+  $('app').innerHTML = '<div class="login"><h2>' + (soSenha ? 'Sessão encerrada' : 'Vistoria offline') + '</h2><p>' + (soSenha ? 'Passaram 2 horas. Digite a senha para continuar — o que você já fez está guardado.' : 'Entre com o seu e-mail Digisystem e a senha padrão da equipe.') + '</p>' +
+    '<label class="rot" for="lEmail">E-mail Digisystem</label><input class="campo" id="lEmail" type="email" inputmode="email" autocomplete="email" placeholder="nome@digisystem.com.br" value="' + esc(EST.email) + '"' + (soSenha ? ' readonly' : '') + '>' +
+    '<label class="rot" for="lSenha">Senha</label><input class="campo" id="lSenha" type="password" inputmode="numeric" autocomplete="current-password">' +
+    '<p class="erro" id="lErro" role="alert"></p><button class="bt principal" id="lEntrar" type="button" style="width:100%">Entrar</button>' +
+    (SEM_DB ? '<p class="aviso">Este navegador não deixa guardar as fotos no celular. Gere o pacote a cada sala feita.</p>' : '') + '</div>';
+  var entrar = function () {
+    var em = String($('lEmail').value || '').trim().toLowerCase(), se = String($('lSenha').value || '');
+    if (!/^[^\s@]+@digisystem\.com\.br$/.test(em)) { $('lErro').textContent = 'Use o seu e-mail @digisystem.com.br.'; return; }
+    if (fnv('nuav-offline-v1:' + se) !== SENHA_IMPRESSAO) { $('lErro').textContent = 'Senha incorreta.'; return; }
+    var agora = Date.now(); EST.email = em; EST.sessoes.push({ id: 's' + agora.toString(36), inicio: agora, fim: agora + SESSAO_MS }); avisou = false;
+    Promise.all([kvSet('email', em), kvSet('sessoes', EST.sessoes)]).then(telaLista);
+  };
+  $('lEntrar').onclick = entrar; $('lSenha').addEventListener('keydown', function (e) { if (e.key === 'Enter') entrar(); });
+  setTimeout(function () { (soSenha ? $('lSenha') : $('lEmail')).focus(); }, 50);
+}
+function relogio() {
+  var s = sessaoAtual(), info = $('sessaoInfo');
+  if (!EST.email) return;
+  if (!s) { if (!$('topo').hidden) { fechaSala(); telaLogin(true); } return; }
+  var resta = s.fim - Date.now(), min = Math.ceil(resta / 60000);
+  info.textContent = 'Sessão: ' + (min >= 60 ? Math.floor(min / 60) + 'h' + ('0' + (min % 60)).slice(-2) : min + ' min');
+  info.className = 'sessao' + (resta <= AVISO_MS ? ' alerta' : '');
+  if (resta <= AVISO_MS && !avisou) { avisou = true; caixa({ titulo: 'Sua sessão termina em ' + min + ' min', msg: 'Depois disso, é só digitar a senha de novo. Nada do que você fez será perdido.', sim: 'Entendi' }); }
+}
+setInterval(relogio, 20000);
+
+/* ===== Lista de salas ===== */
+function contagem() {
+  return salasTodas().then(function (rs) { EST.feitos = {}; rs.forEach(function (r) { EST.feitos[r.k] = r; }); return rs; });
+}
+function telaLista() {
+  if (!sessaoAtual()) { telaLogin(!!EST.email); return; }
+  $('topo').hidden = false; $('rodape').hidden = false; $('quem').textContent = EST.email; relogio();
+  contagem().then(function (rs) {
+    var cids = Object.keys(CAT); if (!EST.cid) EST.cid = cids[0];
+    var preds = ORDEM[EST.cid]; if (preds.indexOf(EST.pred) < 0) EST.pred = preds[0];
+    var ands = CAT[EST.cid][EST.pred].__andares; if (ands.indexOf(EST.andar) < 0) EST.andar = ands[0];
+    var salas = CAT[EST.cid][EST.pred][EST.andar];
+    var feitasHoje = rs.filter(function (r) { return r.k.indexOf(hoje() + '|') === 0; }).length;
+    var feitasAndar = salas.filter(function (s) { return EST.feitos[chave(EST.cid, EST.pred, EST.andar, s)]; }).length;
+    var chip = function (v, atual, extra) { return '<button type="button" class="chip' + (v === atual ? ' on' : '') + '" data-v="' + esc(v) + '">' + esc(v) + (extra || '') + '</button>'; };
+    $('app').innerHTML =
+      '<div class="bloco"><label class="rot">Cidade</label><div class="chips" id="cCid">' + cids.map(function (c) { return chip(c, EST.cid); }).join('') + '</div></div>' +
+      '<div class="bloco"><label class="rot">Prédio</label><div class="chips" id="cPred">' + preds.map(function (p) { return chip(p, EST.pred); }).join('') + '</div></div>' +
+      '<div class="bloco"><label class="rot">Andar</label><div class="chips" id="cAnd">' + ands.map(function (a) { var n = CAT[EST.cid][EST.pred][a].length, f = CAT[EST.cid][EST.pred][a].filter(function (s) { return EST.feitos[chave(EST.cid, EST.pred, a, s)]; }).length; return chip(a, EST.andar, '<small>' + f + '/' + n + '</small>'); }).join('') + '</div></div>' +
+      '<div class="bloco"><label class="rot">' + esc(EST.pred + ' · ' + EST.andar) + ' — ' + feitasAndar + ' de ' + salas.length + ' feitas</label><div class="prog"><i style="width:' + Math.round(100 * feitasAndar / salas.length) + '%"></i></div>' +
+      '<ul class="salas">' + salas.map(function (s) { var r = EST.feitos[chave(EST.cid, EST.pred, EST.andar, s)]; return '<li><button type="button" data-s="' + esc(s) + '"><span class="nome">' + esc(s) + '</span>' + (r ? '<span class="est ' + r.estado + '">' + ROTULO[r.estado] + ' ' + hora(r.t) + '</span>' : '<span class="est falta">Falta</span>') + '</button></li>'; }).join('') + '</ul></div>' +
+      '<p class="aviso">Hoje: ' + feitasHoje + ' sala(s) guardada(s) neste celular. Não limpe os dados do navegador antes de gerar o pacote.</p>';
+    $('cCid').onclick = function (e) { var v = e.target.closest('[data-v]'); if (v) { EST.cid = v.dataset.v; EST.pred = ''; EST.andar = ''; telaLista(); } };
+    $('cPred').onclick = function (e) { var v = e.target.closest('[data-v]'); if (v) { EST.pred = v.dataset.v; EST.andar = ''; telaLista(); } };
+    $('cAnd').onclick = function (e) { var v = e.target.closest('[data-v]'); if (v) { EST.andar = v.dataset.v; telaLista(); } };
+    $('app').querySelector('.salas').onclick = function (e) { var b = e.target.closest('[data-s]'); if (b) abreSala(b.dataset.s); };
+    $('btPacote').textContent = 'Gerar pacote (' + rs.length + ' sala' + (rs.length === 1 ? '' : 's') + ')';
+  });
+}
+
+/* ===== Tela da sala ===== */
+var ATUAL = null;
+function abreSala(s) {
+  if (!sessaoAtual()) { telaLogin(true); return; }
+  var k = chave(EST.cid, EST.pred, EST.andar, s);
+  salaGet(k).then(function (r) {
+    ATUAL = r ? JSON.parse(JSON.stringify(r)) : { k: k, dia: hoje(), cidade: EST.cid, predio: EST.pred, andar: EST.andar, sala: s, estado: 'ok', comentario: '', fotos: {} };
+    $('salaNome').textContent = s; $('salaLocal').textContent = EST.pred + ' · ' + EST.andar;
+    $('salaCom').value = ATUAL.comentario || ''; pintaSala(); $('sala').classList.add('aberta'); $('sala').scrollTop = 0;
+  });
+}
+function fechaSala() { $('sala').classList.remove('aberta'); ATUAL = null; }
+function pintaSala() {
+  ['ZOOM', 'MEET'].forEach(function (p) {
+    var sl = $('slot' + p), f = ATUAL.fotos[p], img = sl.querySelector('img'), rf = sl.querySelector('.refazer');
+    if (f) { if (!img) { img = document.createElement('img'); img.alt = 'Foto ' + p; sl.insertBefore(img, sl.firstChild); } img.src = f.d; sl.classList.add('feita'); if (!rf) { rf = document.createElement('span'); rf.className = 'refazer'; rf.textContent = 'Tirar de novo'; sl.appendChild(rf); } sl.querySelector('.vazio').hidden = true; }
+    else { if (img) img.remove(); if (rf) rf.remove(); sl.classList.remove('feita'); sl.querySelector('.vazio').hidden = false; }
+  });
+  Array.prototype.forEach.call($('estados').children, function (b) { b.classList.toggle('on', b.dataset.e === ATUAL.estado); });
+}
+function comprime(arq) {
+  return new Promise(function (ok, er) {
+    var url = URL.createObjectURL(arq), im = new Image();
+    im.onload = function () { var w = im.naturalWidth, h = im.naturalHeight, f = Math.min(1, FOTO_MAX / Math.max(w, h)); var c = document.createElement('canvas'); c.width = Math.round(w * f); c.height = Math.round(h * f); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', FOTO_Q)); };
+    im.onerror = function () { URL.revokeObjectURL(url); er(new Error('foto')); };
+    im.src = url;
+  });
+}
+['ZOOM', 'MEET'].forEach(function (p) {
+  $('slot' + p).onclick = function () { if (!sessaoAtual()) { fechaSala(); telaLogin(true); return; } $('arq' + p).value = ''; $('arq' + p).click(); };
+  $('arq' + p).onchange = function () {
+    var a = this.files && this.files[0]; if (!a || !ATUAL) return; var s = sessaoAtual();
+    comprime(a).then(function (d) { ATUAL.fotos[p] = { d: d, t: Date.now(), tArq: a.lastModified || null, sessao: s ? s.id : '' }; pintaSala(); })
+      .catch(function () { caixa({ titulo: 'Não deu para usar essa foto', msg: 'Tire a foto de novo.' }); });
+  };
+});
+$('estados').onclick = function (e) { var b = e.target.closest('[data-e]'); if (!b || !ATUAL) return; ATUAL.estado = b.dataset.e; pintaSala(); };
+$('salaVoltar').onclick = fechaSala;
+$('salaSalvar').onclick = function () {
+  if (!ATUAL) return; var s = sessaoAtual(); if (!s) { fechaSala(); telaLogin(true); return; }
+  ATUAL.comentario = String($('salaCom').value || '').trim();
+  var e = ATUAL.estado, temZ = !!ATUAL.fotos.ZOOM, temM = !!ATUAL.fotos.MEET;
+  if ((e === 'ok' || e === 'reparo') && !(temZ && temM)) { caixa({ titulo: 'Faltam fotos', msg: 'Tire as fotos do ' + (!temZ && !temM ? 'Zoom e do Meet' : (!temZ ? 'Zoom' : 'Meet')) + ' antes de salvar.' }); return; }
+  if ((e === 'reparo' || e === 'manutencao') && !ATUAL.comentario) { caixa({ titulo: 'Falta o comentário', msg: 'Descreva o problema da sala.' }); return; }
+  if (e === 'ocupada' || e === 'restrito') ATUAL.fotos = {};
+  ATUAL.t = Date.now(); ATUAL.sessao = s.id;
+  salaSet(ATUAL).then(function () { fechaSala(); telaLista(); })
+    .catch(function () { caixa({ titulo: 'O celular está sem espaço', msg: 'Gere o pacote agora para não perder as salas feitas.' }); });
+};
+
+/* ===== Pacote para o líder ===== */
+$('btPacote').onclick = function () {
+  salasTodas().then(function (rs) {
+    if (!rs.length) { caixa({ titulo: 'Nenhuma sala feita ainda', msg: 'Faça pelo menos uma sala para gerar o pacote.' }); return; }
+    var salas = rs.map(function (r) { var o = { dia: r.dia, cidade: r.cidade, predio: r.predio, andar: r.andar, sala: r.sala, estado: r.estado, comentario: r.comentario, t: r.t, sessao: r.sessao, fotos: {} }; Object.keys(r.fotos || {}).forEach(function (p) { var f = r.fotos[p]; o.fotos[p] = { d: f.d, t: f.t, tArq: f.tArq, sessao: f.sessao, h: fnv(f.d) }; }); return o; });
+    var meta = JSON.stringify(salas.map(function (s) { return [s.dia, s.cidade, s.predio, s.andar, s.sala, s.estado, s.t, s.sessao, Object.keys(s.fotos).map(function (p) { return p + ':' + s.fotos[p].h + ':' + s.fotos[p].t; }).join(',')]; }));
+    var pacote = { app: 'vistoria-offline-av', versao: VERSAO, email: EST.email, gerado: Date.now(), aparelho: navigator.userAgent, sessoes: EST.sessoes, salas: salas, assinatura: fnv(EST.email + '|' + JSON.stringify(EST.sessoes) + '|' + meta) };
+    var txt = JSON.stringify(pacote), mb = (txt.length / 1048576).toFixed(1).replace('.', ',');
+    var nome = 'vistoria-offline_' + EST.email.split('@')[0] + '_' + hoje() + '_' + hora(Date.now()).replace(':', 'h') + '.json';
+    var arq = new File([txt], nome, { type: 'application/json' });
+    var depois = function () { caixa({ titulo: 'Pacote gerado', html: '<p>' + salas.length + ' sala(s), ' + mb + ' MB. Mande o arquivo <b>' + esc(nome) + '</b> para o seu líder (WhatsApp ou e-mail).</p><p>Depois que ele confirmar a importação, você pode limpar as salas deste celular.</p>', sim: 'Limpar salas enviadas', nao: 'Manter por enquanto', perigo: true, aoSim: function () { caixa({ titulo: 'Limpar ' + salas.length + ' sala(s) deste celular?', msg: 'Faça isso só depois que o líder confirmar que importou o pacote.', sim: 'Limpar', nao: 'Voltar', perigo: true, aoSim: function () { salasApaga(rs.map(function (r) { return r.k; })).then(telaLista); } }); } }); };
+    if (navigator.canShare && navigator.canShare({ files: [arq] })) {
+      navigator.share({ files: [arq], title: 'Vistoria offline' }).then(depois).catch(function () { baixa(arq, nome); depois(); });
+    } else { baixa(arq, nome); depois(); }
+  });
+};
+function baixa(arq, nome) { var u = URL.createObjectURL(arq), a = document.createElement('a'); a.href = u; a.download = nome; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(u); a.remove(); }, 2000); }
+
+/* ===== Funcionar sem internet (quando aberto pelo endereço do GitHub Pages) ===== */
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
+/* No iPhone/iPad, o app da Tela de Início guarda os dados separado do Safari: avisar quem abre pelo Safari */
+var naTelaInicio = (window.navigator.standalone === true) || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+var ehIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+if (ehIOS && !naTelaInicio && /^https?:$/.test(location.protocol)) {
+  setTimeout(function () { caixa({ titulo: 'Instale o app antes de usar', html: '<p>Toque em <b>Compartilhar</b> (o quadrado com a seta) e depois em <b>Adicionar à Tela de Início</b>. Use sempre o ícone <b>Vistoria</b>: as fotos ficam guardadas nele e ele abre sem internet.</p>', sim: 'Entendi' }); }, 600);
+}
+/* ===== Início ===== */
+abreDB().then(function () { return Promise.all([kvGet('email'), kvGet('sessoes')]); }).then(function (v) {
+  EST.email = v[0] || ''; EST.sessoes = v[1] || [];
+  if (sessaoAtual()) telaLista(); else telaLogin(!!EST.email);
+});
+})();
+</script>
+</body>
+</html>
