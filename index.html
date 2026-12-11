@@ -19,9 +19,7 @@
   --linha:#E4DCEE; --ok:#12805C; --ok-f:#E6F4EE; --amb:#B45309; --amb-f:#FDF1E3; --verm:#B42318; --verm-f:#FCEBEA;
   color-scheme:light;
 }
-@media (prefers-color-scheme: dark){
-  :root{ --fundo:#16111C; --cartao:#211A29; --tinta:#F2EDF7; --suave:#B3A9BF; --linha:#3A3045; --ok-f:#123528; --amb-f:#3A2812; --verm-f:#3D1715; color-scheme:dark; }
-}
+html.escuro { --fundo:#16111C; --cartao:#211A29; --tinta:#F2EDF7; --suave:#B3A9BF; --linha:#3A3045; --ok-f:#123528; --amb-f:#3A2812; --verm-f:#3D1715; color-scheme:dark; }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0;background:var(--fundo);color:var(--tinta);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}
@@ -94,6 +92,48 @@ input[type=file]{display:none}
 .login .campo{margin-bottom:12px}
 .erro{color:var(--verm);font-weight:600;font-size:14px;min-height:20px;margin:0 0 8px}
 @media (prefers-reduced-motion: reduce){ *{transition:none!important;animation:none!important} }
+
+/* ===== visual igual ao app de produção (sala, rotina) ===== */
+#sala > main { display: none !important; } #salaSalvar { display: none !important; }
+#sl2 { padding: 14px 16px calc(24px + env(safe-area-inset-bottom, 0px)); max-width: 640px; margin: 0 auto; }
+.s2-loc { font: 600 12px ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); }
+.s2-nome { font-size: 23px; font-weight: 800; margin: 2px 0 12px; }
+.s2-modo { width: 100%; padding: 12px; border-radius: 12px; background: var(--cartao); font: inherit; font-weight: 800; margin-bottom: 8px; border: 2px solid #820AD1; color: #820AD1; cursor: pointer; }
+.s2-modo.s2-ocupada { border-color: #dc2626; color: #dc2626; } .s2-modo.s2-restrito { border-color: #d97706; color: #d97706; }
+.s2-cods { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.s2-cod { display: flex; align-items: center; justify-content: center; gap: 8px; background: #820AD1; color: #fff; border: 0; border-radius: 10px; padding: 10px 6px; font: inherit; font-weight: 700; cursor: pointer; min-height: 44px; }
+.s2-cod b { font-family: ui-monospace, Menlo, monospace; letter-spacing: .5px; }
+.s2-pl { color: #FFD54F; font-family: ui-monospace, Menlo, monospace; }
+.s2-logo { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 6px; font-size: 8px; font-weight: 800; }
+.s2-zoom { background: #2D8CFF; color: #fff; } .s2-meet { background: #FFD54F; color: #1a1a1a; font-size: 12px; }
+.s2-fotos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; } .s2-fotos.s2-um { grid-template-columns: 1fr; max-width: 340px; margin: 6px auto 0; }
+.s2-slot { aspect-ratio: 1 / 1; border: 2px dashed rgba(130,10,209,.28); border-radius: 12px; background: rgba(130,10,209,.05); display: flex; align-items: center; justify-content: center; font: inherit; font-weight: 800; font-size: 16px; color: var(--tinta); overflow: hidden; padding: 0; cursor: pointer; text-align: center; }
+.s2-slot.feita { border: 2px solid var(--tinta); } .s2-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.s2-gals { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+.s2-gal { background: #820AD1; color: #fff; border: 0; border-radius: 10px; padding: 10px; font: inherit; font-weight: 700; cursor: pointer; width: 100%; min-height: 44px; } .s2-gal1 { margin-top: 6px; }
+.s2-aviso { font-size: 13px; color: var(--suave); margin: 10px 0 4px; line-height: 1.45; }
+.s2-ct { font-size: 13px; font-weight: 700; margin: 10px 0 6px; }
+.s2-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.s2-chip { border: 1px solid rgba(130,10,209,.45); background: var(--cartao); color: var(--tinta); border-radius: 999px; padding: 9px 14px; font: inherit; font-weight: 600; cursor: pointer; min-height: 40px; }
+.s2-chip.on { background: #820AD1; color: #fff; border-color: #820AD1; }
+.s2-com { width: 100%; margin-top: 12px; border: 1px solid var(--linha); border-radius: 10px; padding: 10px; font: inherit; background: var(--cartao); color: var(--tinta); min-height: 64px; box-sizing: border-box; }
+.s2-env { width: 100%; margin-top: 12px; padding: 16px; border: 0; border-radius: 12px; background: #820AD1; color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+.s2-env:disabled { opacity: .45; cursor: not-allowed; }
+.s2-b { width: 100%; margin-top: 8px; padding: 13px; border-radius: 12px; border: 0; font: inherit; font-weight: 800; color: #fff; cursor: pointer; min-height: 46px; }
+.s2-verm { background: #dc2626; } .s2-lar { background: #d97706; } .s2-rox { background: #820AD1; }
+.s2-cont { background: var(--cartao); color: #820AD1; border: 2px solid #820AD1; }
+.s2-sep { margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--linha); font: 600 11px ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); }
+.r2-ov { position: fixed; inset: 0; z-index: 9998; background: var(--fundo); overflow: auto; }
+.r2-pg { max-width: 640px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
+.r2-pill { position: sticky; top: 8px; z-index: 2; margin: 0 auto 10px; width: max-content; max-width: 100%; background: #820AD1; color: #fff; font-weight: 800; padding: 10px 18px; border-radius: 0 0 14px 14px; box-shadow: 0 6px 18px rgba(130,10,209,.3); }
+.r2-gr { font: 600 12px ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); margin: 16px 0 6px; }
+.r2-it { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 1px solid var(--linha); border-radius: 12px; background: var(--cartao); color: var(--tinta); font: inherit; padding: 12px; margin-bottom: 8px; cursor: pointer; }
+.r2-it.ok { background: rgba(22,163,74,.10); border-color: rgba(22,163,74,.35); } .r2-it.amb { background: rgba(217,119,6,.10); border-color: rgba(217,119,6,.4); } .r2-it.ina { opacity: .5; }
+.r2-dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(130,10,209,.35); flex: none; } .r2-it.ok .r2-dot { background: #16a34a; } .r2-it.amb .r2-dot { background: #d97706; }
+.r2-ic { width: 14px; font-weight: 800; } .r2-tx { flex: 1; display: flex; flex-direction: column; } .r2-tx small { color: var(--suave); }
+.r2-atual { background: #820AD1; color: #fff; font: 800 11px ui-monospace, Menlo, monospace; padding: 3px 8px; border-radius: 6px; }
+.r2-fim { margin: 4px 0 10px; padding: 10px 12px; border-radius: 10px; background: rgba(22,163,74,.12); color: #15803d; font-weight: 700; }
+#rotCard { margin-bottom: 12px; } #rotCard .t { font-weight: 800; margin-bottom: 8px; }
 </style>
 </head>
 <body>
@@ -533,24 +573,21 @@ abreDB().then(function () { return Promise.all([kvGet('email'), kvGet('sessoes')
   function telaRotina() {
     contagem().then(function () {
       var l = rotLista(); if (!l.length) return; var old = $('rotOv'); if (old) old.remove();
-      var fundo = getComputedStyle(document.body).backgroundColor || '#fff', cor = getComputedStyle(document.body).color || '#111';
-      var ativos = l.filter(function (x) { return !x.ina; }), feitas = ativos.filter(function (x) { return rotEstado(x) !== '○'; }).length, at = ativos.filter(function (x) { return rotEstado(x) === '⚠️'; }).length;
-      var prox = ativos.filter(function (x) { return rotEstado(x) === '○'; })[0], grupos = '', g0 = '';
-      l.forEach(function (x, i) { var gk = x.p + ' · ' + x.a; if (gk !== g0) { g0 = gk; grupos += '<div style="margin:14px 0 4px;font-weight:800">' + esc(gk) + '</div>'; }
-        grupos += '<button type="button" data-i="' + i + '" style="display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid rgba(130,10,209,.14);background:transparent;color:inherit;font:inherit;padding:10px 2px;cursor:pointer' + (x.ina ? ';opacity:.5' : '') + '"><span>' + (x.ina ? '⏸' : rotEstado(x)) + '</span><b style="flex:1">' + esc(x.s) + '</b>' + (x.ina ? '<span style="font-size:12.5px">inativa</span>' : '') + '</button>'; });
-      var ov = document.createElement('div'); ov.id = 'rotOv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
-      ov.style.cssText = 'position:fixed;inset:0;z-index:9998;background:rgba(20,10,30,.6);display:flex;align-items:flex-end;justify-content:center';
-      ov.innerHTML = '<div style="background:' + fundo + ';color:' + cor + ';width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))">' +
-        '<div style="font-size:18px;font-weight:800">📍 Sua rotina</div>' +
-        '<div style="margin:6px 0 8px;font-size:15px"><b>' + feitas + '/' + ativos.length + ' salas</b>' + (at ? ' · ⚠️ ' + at : '') + '</div>' +
-        '<div style="height:8px;border-radius:999px;background:rgba(130,10,209,.15);overflow:hidden"><div style="height:100%;width:' + (ativos.length ? Math.round(100 * feitas / ativos.length) : 0) + '%;background:#820AD1"></div></div>' +
-        (prox ? '<button type="button" id="rotProx" class="bt principal" style="width:100%;margin-top:12px">➡️ Próxima sala: ' + esc(prox.s) + ' (' + esc(prox.a) + ')</button>' : '<div style="margin-top:12px;padding:8px 10px;border-radius:10px;background:rgba(22,163,74,.12);color:#15803d;font-weight:700">Todas as salas da rotina estão feitas.</div>') +
-        grupos + '<div style="display:flex;gap:8px;margin-top:16px"><button type="button" id="rotFecha" class="bt" style="flex:1">Ver por andar</button></div></div>';
+      var ativos = l.filter(function (x) { return !x.ina; }), feitas = ativos.filter(function (x) { return rotEstado(x) !== '○'; }).length;
+      var prox = ativos.filter(function (x) { return rotEstado(x) === '○'; })[0], pc = ativos.length ? Math.round(100 * feitas / ativos.length) : 0, h = '', g0 = '';
+      var grupo = {}; l.forEach(function (x) { var k = x.p + '|' + x.a, o = grupo[k] || (grupo[k] = { t: 0, f: 0 }); if (!x.ina) { o.t++; if (rotEstado(x) !== '○') o.f++; } });
+      l.forEach(function (x, i) { var gk = x.p + '|' + x.a; if (gk !== g0) { g0 = gk; h += '<div class="r2-gr">' + esc(x.p + ' · ' + x.a) + ' · ' + grupo[gk].f + ' de ' + grupo[gk].t + '</div>'; }
+        var st = x.ina ? 'ina' : ({ '✅': 'ok', '⚠️': 'amb', '○': '' })[rotEstado(x)], sub = x.ina ? 'Inativa' : ({ ok: 'Vistoriada', amb: 'Com ressalva', '': 'Pendente' })[st];
+        h += '<button type="button" data-i="' + i + '" class="r2-it ' + st + '"><span class="r2-dot"></span><span class="r2-ic">' + (st === 'ok' ? '✓' : (st === 'amb' ? '⚠' : '')) + '</span><span class="r2-tx"><b>' + esc(x.s) + '</b><small>' + sub + '</small></span>' + (prox === x ? '<span class="r2-atual">ATUAL</span>' : '') + '</button>'; });
+      var ov = document.createElement('div'); ov.id = 'rotOv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.className = 'r2-ov';
+      ov.innerHTML = '<div class="r2-pg"><div class="r2-pill">▾ Rotina de hoje · ' + feitas + ' de ' + ativos.length + ' · ' + pc + '%</div>' +
+        (prox ? '<button type="button" id="rotProx" class="s2-env">➡️ Próxima sala: ' + esc(prox.s) + ' (' + esc(prox.a) + ')</button>' : '<div class="r2-fim">✅ Todas as salas da rotina estão feitas.</div>') +
+        h + '<button type="button" id="rotFecha" class="s2-b s2-cont">Ver por andar</button></div>';
       document.body.appendChild(ov);
       var abre = function (x) { EST.cid = x.c; EST.pred = x.p; EST.andar = x.a; ov.remove(); try { telaLista(); } catch (e) {} abreSala(x.s); };
       $('rotFecha').onclick = function () { ov.remove(); };
       if ($('rotProx')) $('rotProx').onclick = function () { abre(prox); };
-      ov.addEventListener('click', function (ev) { if (ev.target === ov) { ov.remove(); return; } var b = ev.target.closest('button[data-i]'); if (b) abre(l[Number(b.dataset.i)]); });
+      ov.addEventListener('click', function (ev) { var bt = ev.target.closest('button[data-i]'); if (bt) abre(l[Number(bt.dataset.i)]); });
     });
   }
   setInterval(function () { try {
@@ -560,6 +597,91 @@ abreDB().then(function () { return Promise.all([kvGet('email'), kvGet('sessoes')
     var s = sessaoAtual(); var ocupado = $('rotOv') || $('revOv') || document.querySelector('.cx') || ($('sala') && $('sala').classList.contains('aberta'));
     if (tem && s && ROT_AUTO !== s.id && !ocupado && $('topo') && !$('topo').hidden) { ROT_AUTO = s.id; telaRotina(); }
   } catch (e) {} }, 2000);
+
+  /* ===== Tela da sala igual à produção (modos, botões, códigos, galeria) ===== */
+  var MODO_TIT = { ocupada: 'Sala ocupada', restrito: 'Acesso restrito', manutencao: 'Precisa de manutenção (bloqueio de sala)' };
+  var CHIPS_MANUT = ['Câmera sem imagem', 'Sem áudio / microfone', 'TV ou tela sem imagem', 'Cabo HDMI / USB-C com defeito', 'Tap travado ou sem resposta', 'Zoom/Meet não conecta', 'Outro'];
+  var CHIPS_OCUP = ['Reunião em andamento', 'Ocupada sem reserva', 'Trabalho individual na sala', 'Evento ou treinamento'];
+  var TXT_REST = 'Acesso restrito — sem acesso à sala.', CODS_MEM = null;
+  function codsSala() { if (CODS_MEM || !SENHA_MEM || typeof CODS_CIFRADO === 'undefined' || !CODS_CIFRADO) return; CODS_MEM = [];
+    codDecifra(SENHA_MEM).then(function (l) { CODS_MEM = l || []; if (ATUAL && $('sl2')) pintaSala(); }).catch(function () { CODS_MEM = []; }); }
+  function slInputs() { if ($('slCam')) return; ['slCam', 'slGal'].forEach(function (id, i) { var x = document.createElement('input'); x.type = 'file'; x.accept = 'image/*'; x.id = id; x.hidden = true; if (!i) x.setAttribute('capture', 'environment'); document.body.appendChild(x);
+      x.onchange = function () { var a = this.files && this.files[0], tipo = this.dataset.tipo; this.value = ''; if (!a || !ATUAL || !tipo) return; var s = sessaoAtual(); if (!s) { fechaSala(); telaLogin(true); return; }
+        comprime(a).then(function (d) { ATUAL.fotos[tipo] = { d: d, t: Date.now(), tArq: a.lastModified || null, sessao: s.id }; pintaSala(); }).catch(function () { caixa({ titulo: 'Não deu para usar essa foto', msg: 'Tire a foto de novo.' }); }); }; }); }
+  function slFoto(tipo, galeria) { if (!sessaoAtual()) { fechaSala(); telaLogin(true); return; } slInputs(); var x = $(galeria ? 'slGal' : 'slCam'); x.dataset.tipo = tipo; x.click(); }
+  function slSlot(tp, rot) { var f = ATUAL.fotos[tp]; return '<button type="button" class="s2-slot' + (f ? ' feita' : '') + '" data-a="cam" data-t="' + tp + '" aria-label="' + esc(rot) + '">' + (f ? '<img alt="" src="' + f.d + '">' : '<span>' + esc(rot) + '</span>') + '</button>'; }
+  function slPronto() { var A = ATUAL, m = A.modo, f = A.fotos || {}; if (m === 'normal') return !!(f.ZOOM && f.MEET); if (m === 'ocupada') return !!(f.TAP && A.chipO); if (m === 'restrito') return !!f.TAP; return !!(f.TAP && A.chipsM && A.chipsM.length); }
+  function pintaSala() {
+    if (!ATUAL) return; slInputs(); codsSala(); var A = ATUAL;
+    if (!A.modo) A.modo = /^(ocupada|restrito|manutencao)$/.test(A.estado) ? A.estado : 'normal'; if (!A.chipsM) A.chipsM = [];
+    var cont = $('sl2'); if (!cont) { cont = document.createElement('div'); cont.id = 'sl2'; $('sala').appendChild(cont); cont.addEventListener('click', slClique);
+      cont.addEventListener('input', function (e) { if (e.target.id === 'slCom' && ATUAL) ATUAL.comentario = e.target.value; }); }
+    var m = A.modo, cods = CODS_MEM || [], cz = cods.filter(function (x) { return /zoom/i.test(x.plat); })[0], cm = cods.filter(function (x) { return /meet/i.test(x.plat); })[0];
+    var h = '<div class="s2-loc">' + esc(A.predio + ' · ' + A.andar) + '</div><div class="s2-nome">' + esc(A.sala) + '</div>';
+    if (m !== 'normal') h += '<button type="button" class="s2-modo s2-' + m + '" data-a="normal" title="Tocar para voltar">' + esc(MODO_TIT[m]) + '</button>';
+    h += '<div class="s2-cods"><button type="button" class="s2-cod" data-a="cod" data-c="' + esc(cz ? cz.cod : '') + '"><span class="s2-logo s2-zoom">zoom</span><span class="s2-pl">Zoom</span> <b translate="no">' + esc(cz ? cz.cod : '') + '</b></button>' +
+      '<button type="button" class="s2-cod" data-a="cod" data-c="' + esc(cm ? cm.cod : '') + '"><span class="s2-logo s2-meet">▶</span><span class="s2-pl">Meet</span> <b translate="no">' + esc(cm ? cm.cod : '') + '</b></button></div>';
+    if (m === 'normal') h += '<div class="s2-fotos">' + slSlot('ZOOM', 'Zoom') + slSlot('MEET', 'Meet') + '</div><div class="s2-gals"><button type="button" class="s2-gal" data-a="gal" data-t="ZOOM">📁 Escolher da galeria</button><button type="button" class="s2-gal" data-a="gal" data-t="MEET">📁 Escolher da galeria</button></div>';
+    else { var rot = m === 'manutencao' ? 'Foto do problema' : (m === 'restrito' ? 'Tap Scheduler / Controle de acesso' : 'Tap Scheduler');
+      h += '<div class="s2-fotos s2-um">' + slSlot('TAP', rot) + '</div><button type="button" class="s2-gal s2-gal1" data-a="gal" data-t="TAP">📁 Escolher da galeria' + (m === 'manutencao' ? '' : ' (Tap Scheduler)') + '</button>'; }
+    if (m === 'manutencao') h += '<div class="s2-aviso">Marque só se algum equipamento não funciona, está danificado ou precisa ser trocado. Depois da aprovação, o chamado no Jira fica em <b translate="no">Pending</b> para a manutenção.</div><div class="s2-ct">O que aconteceu? (pode marcar mais de um)</div><div class="s2-chips">' +
+      CHIPS_MANUT.map(function (x) { return '<button type="button" class="s2-chip' + (A.chipsM.indexOf(x) >= 0 ? ' on' : '') + '" data-a="chipm" data-v="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>';
+    if (m === 'ocupada') h += '<div class="s2-ct">Situação da sala (toque uma opção)</div><div class="s2-chips">' +
+      CHIPS_OCUP.map(function (x) { return '<button type="button" class="s2-chip' + (A.chipO === x ? ' on' : '') + '" data-a="chipo" data-v="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>';
+    var ph = m === 'ocupada' ? 'Complemento (opcional): quem está usando, observações' : 'Comentário (opcional): problema encontrado, etc.';
+    h += '<textarea id="slCom" class="s2-com" rows="2" placeholder="' + esc(ph) + '">' + esc(A.comentario || '') + '</textarea>';
+    h += '<button type="button" id="slEnviar" class="s2-env" data-a="enviar"' + (slPronto() ? '' : ' disabled') + '>' + esc({ normal: 'Enviar', ocupada: 'Registrar sala ocupada', restrito: 'Registrar Acesso Restrito - Não Vistoriado', manutencao: 'Enviar manutenção' }[m]) + '</button>';
+    if (m === 'normal') h += '<button type="button" class="s2-b s2-verm" data-a="modo" data-m="ocupada">Sala ocupada</button><button type="button" class="s2-b s2-lar" data-a="modo" data-m="restrito">Acesso restrito</button>' +
+      '<button type="button" class="s2-b s2-rox" data-a="modo" data-m="manutencao">Precisa de manutenção (bloqueio de sala)</button><button type="button" class="s2-b s2-cont" data-a="reparo">🛠️ Funciona, mas precisa de reparo</button>';
+    h += '<div class="s2-sep">Sala já vistoriada hoje?</div><button type="button" class="s2-b s2-cont" data-a="coment">💬 Enviar só comentário</button>';
+    cont.innerHTML = h;
+  }
+  function slModal(tit, txt, ok, cb) {
+    var ov = document.createElement('div'); ov.className = 'cx';
+    ov.innerHTML = '<div class="bx" role="alertdialog" aria-modal="true"><h3>' + esc(tit) + '</h3><p>' + txt + '</p><textarea class="campo" rows="3" style="width:100%;box-sizing:border-box;margin-top:6px"></textarea><div class="bts"><button class="bt sec" type="button" data-r="nao">Cancelar</button><button class="bt principal" type="button" data-r="sim">' + esc(ok) + '</button></div></div>';
+    document.body.appendChild(ov); var ta = ov.querySelector('textarea'); setTimeout(function () { ta.focus(); }, 60);
+    ov.addEventListener('click', function (e) { var r = e.target.getAttribute && e.target.getAttribute('data-r'); if (!r) return; if (r === 'nao') { ov.remove(); return; } var v = ta.value.trim(); if (v.length < 3) { ta.focus(); return; } ov.remove(); cb(v); });
+  }
+  function slClique(e) {
+    var b = e.target.closest('[data-a]'); if (!b || !ATUAL) return; var A = ATUAL, a = b.dataset.a;
+    if (a === 'cam') return slFoto(b.dataset.t, false);
+    if (a === 'gal') return slFoto(b.dataset.t, true);
+    if (a === 'cod') { var c = b.dataset.c; if (!c) { caixa({ titulo: 'Códigos indisponíveis', msg: 'Os códigos ainda não foram configurados ou carregados. Use o botão 🔑 Códigos.' }); return; } return codCopia(c, b); }
+    if (a === 'modo') { A.modo = b.dataset.m; if (A.modo === 'restrito' && !A.comentario) A.comentario = TXT_REST; pintaSala(); $('sala').scrollTop = 0; return; }
+    if (a === 'normal') { if (A.comentario === TXT_REST) A.comentario = ''; A.modo = 'normal'; pintaSala(); return; }
+    if (a === 'chipm') { var v = b.dataset.v, i = A.chipsM.indexOf(v); if (i >= 0) A.chipsM.splice(i, 1); else A.chipsM.push(v); pintaSala(); return; }
+    if (a === 'chipo') { A.chipO = b.dataset.v; pintaSala(); return; }
+    if (a === 'enviar') return slSalvar('');
+    if (a === 'reparo') { if (!(A.fotos.ZOOM && A.fotos.MEET)) { caixa({ titulo: 'Faltam fotos', msg: 'Tire as fotos do Zoom e do Meet: a vistoria continua valendo.' }); return; }
+      return slModal('Sala precisa de reparo', 'A vistoria continua valendo. O reparo vai para <b>Salas em manutenção</b>, para aprovação e abertura do chamado. Descreva o problema (ex.: Scribe fora de alinhamento).', 'Enviar para manutenção', function (v) { slSalvar(v); }); }
+    if (a === 'coment') { salaGet(A.k).then(function (r) { if (!r) { caixa({ titulo: 'Sala ainda não registrada', msg: 'Esta sala ainda não foi registrada hoje neste aparelho. Registre a sala primeiro.' }); return; }
+      slModal('Enviar só comentário', 'O comentário entra no registro desta sala.', 'Enviar', function (v) { r.comentario = (r.comentario ? r.comentario + ' | ' : '') + v; salaSet(r).then(function () { caixa({ titulo: 'Comentário salvo', msg: 'Ele vai junto no pacote.' }); }); }); }); }
+  }
+  function slSalvar(reparo) {
+    var A = ATUAL, s = sessaoAtual(); if (!A) return; if (!s) { fechaSala(); telaLogin(true); return; }
+    var m = reparo ? 'normal' : A.modo, f = A.fotos || {}, com = String(A.comentario || '').trim();
+    if (!reparo && !slPronto()) { caixa({ titulo: 'Falta completar', msg: { normal: 'Tire as fotos do Zoom e do Meet.', ocupada: 'Tire a foto do Tap Scheduler e escolha a situação da sala.', restrito: 'Tire a foto do Tap Scheduler / controle de acesso.', manutencao: 'Tire a foto do problema e marque o que aconteceu.' }[m] }); return; }
+    var reg = { k: A.k, dia: A.dia, cidade: A.cidade, predio: A.predio, andar: A.andar, sala: A.sala, fotos: {}, t: Date.now(), sessao: s.id };
+    if (m === 'normal') { reg.estado = reparo ? 'reparo' : 'ok'; reg.fotos = { ZOOM: f.ZOOM, MEET: f.MEET }; reg.comentario = reparo ? reparo + (com ? ' — ' + com : '') : com; }
+    else if (m === 'ocupada') { reg.estado = 'ocupada'; reg.fotos = { TAP: f.TAP }; reg.comentario = 'Situação: ' + A.chipO + (com ? ' — ' + com : ''); }
+    else if (m === 'restrito') { reg.estado = 'restrito'; reg.fotos = f.TAP ? { TAP: f.TAP } : {}; reg.comentario = com || TXT_REST; }
+    else { reg.estado = 'manutencao'; reg.fotos = { TAP: f.TAP }; reg.comentario = A.chipsM.join(', ') + (com ? ' — ' + com : ''); }
+    salaSet(reg).then(function () { fechaSala(); contagem().then(function () {
+        var naRot = rotLista().some(function (x) { return !x.ina && x.c === reg.cidade && x.p === reg.predio && x.a === reg.andar && x.s === reg.sala; });
+        var prox = rotLista().filter(function (x) { return !x.ina && rotEstado(x) === '○'; })[0];
+        if (naRot && prox) { EST.cid = prox.c; EST.pred = prox.p; EST.andar = prox.a; try { telaLista(); } catch (e) {} abreSala(prox.s); }
+        else if (naRot) { try { telaLista(); } catch (e) {} telaRotina(); } else telaLista(); }); })
+      .catch(function () { caixa({ titulo: 'O aparelho está sem espaço', msg: 'Gere o pacote agora para não perder as salas feitas.' }); });
+  }
+  /* tela inicial: cartão "Sua rotina de hoje" e botão ◐ (tema escuro opcional) */
+  kvGet('tema').then(function (v) { if (v === 'escuro') document.documentElement.classList.add('escuro'); }).catch(function () {});
+  setInterval(function () { try {
+    var q = $('quem'); if (q && !$('btTema')) { var bt = document.createElement('button'); bt.type = 'button'; bt.id = 'btTema'; bt.className = 'bt sec'; bt.textContent = '◐'; bt.setAttribute('aria-label', 'Alternar tema claro/escuro'); bt.style.cssText = 'margin-left:8px;padding:4px 10px;font-size:13px;min-height:0';
+      bt.onclick = function () { var e = document.documentElement.classList.toggle('escuro'); kvSet('tema', e ? 'escuro' : 'claro'); }; q.parentNode.appendChild(bt); }
+    var app = $('app'), tem = rotLista().length > 0, card = $('rotCard');
+    if (app && tem && !card && $('topo') && !$('topo').hidden && !$('lEntrar')) { var d = document.createElement('div'); d.id = 'rotCard'; d.className = 'bloco'; d.innerHTML = '<div class="t">Sua rotina de hoje</div><button type="button" class="s2-env" style="margin-top:0">Abrir rotina de hoje →</button>'; d.querySelector('button').onclick = telaRotina; app.insertBefore(d, app.firstChild); }
+    if (card && !tem) card.remove();
+  } catch (e) {} }, 500);
 })();
 </script>
 </body>
