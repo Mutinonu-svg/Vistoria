@@ -418,7 +418,7 @@ abreDB().then(function () { return Promise.all([kvGet('email'), kvGet('sessoes')
       try { escAndares().forEach(function (a) { andares[a] = 1; }); } catch (e) {}   /* andares da escala do dia (mesmo os ainda não começados) */
       Object.keys(andares).forEach(function (a) { var p = a.split('|'), salas = ((CAT[p[0]] || {})[p[1]] || {})[p[2]] || [];
         lista += '<div style="margin:14px 0 4px;font-weight:800">' + esc(p[1] + ' · ' + p[2]) + '</div>';
-        salas.forEach(function (s) { var r = EST.feitos[chave(p[0], p[1], p[2], s)], e, nota = '';
+        salas.forEach(function (s) { if (rotInativa(p[0], p[1], p[2], s)) return; var r = EST.feitos[chave(p[0], p[1], p[2], s)], e, nota = '';
           if (!r) { e = '❌'; n.x++; nota = 'não vistoriada · toque para abrir'; }
           else if (r.estado && r.estado !== 'ok') { e = '⚠️'; n.at++; nota = REV_ROT[r.estado] || r.estado; }
           else { e = '✅'; n.ok++; }
@@ -485,9 +485,9 @@ abreDB().then(function () { return Promise.all([kvGet('email'), kvGet('sessoes')
     return crypto.subtle.importKey('spki', escB64(ESC_PUB), { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify'])
       .then(function (k) { return crypto.subtle.verify('RSASSA-PKCS1-v1_5', k, escB64(o.assin), new TextEncoder().encode(o.dados)); })
       .then(function (ok) { if (!ok) throw new Error('assinatura inválida'); var d = JSON.parse(o.dados);
-        if (!d || d.v !== 1 || !/^\d{4}-\d{2}-\d{2}$/.test(String(d.dia)) || !Array.isArray(d.itens) || d.itens.length > 500) throw new Error('conteúdo inválido'); return d; });
+        if (!d || d.v !== 1 || !/^\d{4}-\d{2}-\d{2}$/.test(String(d.dia)) || !Array.isArray(d.itens) || d.itens.length > 500 || (d.rotinas != null && (!Array.isArray(d.rotinas) || d.rotinas.length > 500))) throw new Error('conteúdo inválido'); return d; });
   }
-  function escMinha(d) { return escHash(EST.email).then(function (h) { return { dia: d.dia, itens: d.itens.filter(function (x) { return x && x.h === h && typeof x.c === 'string' && typeof x.p === 'string' && typeof x.a === 'string' && x.a.length < 300 && x.c.length < 60 && x.p.length < 60; }).map(function (x) { return { c: x.c, p: x.p, a: x.a }; }) }; }); }
+  function escMinha(d) { return escHash(EST.email).then(function (h) { return { dia: d.dia, rot: escRotDe(d, h), itens: d.itens.filter(function (x) { return x && x.h === h && typeof x.c === 'string' && typeof x.p === 'string' && typeof x.a === 'string' && x.a.length < 300 && x.c.length < 60 && x.p.length < 60; }).map(function (x) { return { c: x.c, p: x.p, a: x.a }; }) }; }); }
   function escValida() { return ESC && ESC.dia === escHoje() && ESC.itens && ESC.itens.length ? ESC : null; }
   function escAndares() { var e = escValida(), o = []; if (!e) return o; e.itens.forEach(function (x) { x.a.split(',').forEach(function (a) { a = a.trim(); if (a && CAT[x.c] && CAT[x.c][x.p] && CAT[x.c][x.p][a]) o.push(x.c + '|' + x.p + '|' + a); }); }); return o; }
   function escChip() { var top = $('topo'); if (!top) return; var c = $('escChip'); var e = escValida();
@@ -519,6 +519,47 @@ abreDB().then(function () { return Promise.all([kvGet('email'), kvGet('sessoes')
     } });
   }
   (function () { var q = $('quem'); if (!q || $('btSair')) return; var b = document.createElement('button'); b.type = 'button'; b.id = 'btSair'; b.className = 'bt sec'; b.textContent = 'Sair'; b.style.cssText = 'margin-left:8px;padding:4px 12px;font-size:13px;min-height:0'; b.onclick = sairApp; q.parentNode.insertBefore(b, q.nextSibling); })();
+
+  /* ===== Sua rotina (vem da escala assinada; inclui salas assumidas no app principal) ===== */
+  var ROT_AUTO = '';
+  function escRotDe(d, h) { var o = ((d && d.rotinas) || []).filter(function (x) { return x && x.h === h && Array.isArray(x.s); })[0]; if (!o) return [];
+    return o.s.filter(function (q) { return Array.isArray(q) && q.length === 5 && q.slice(0, 4).every(function (v) { return typeof v === 'string' && v.length > 0 && v.length < 80; }); }).slice(0, 200).map(function (q) { return [q[0], q[1], q[2], q[3], q[4] ? 1 : 0]; }); }
+  function rotNorm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ''); }
+  function rotNomeCat(c, p, a, s) { var l = ((CAT[c] || {})[p] || {})[a] || []; if (l.indexOf(s) >= 0) return s; var n = rotNorm(s), ex = l.filter(function (x) { return rotNorm(x) === n; }); if (ex.length === 1) return ex[0];
+    var pr = n.length >= 4 ? l.filter(function (x) { var m = rotNorm(x); return m.length >= 4 && (m.indexOf(n) === 0 || n.indexOf(m) === 0); }) : []; return pr.length === 1 ? pr[0] : s; }
+  function rotLista() { var e = escValida(); if (!e || !e.rot || !e.rot.length || e.email !== EST.email) return []; return e.rot.map(function (q) { return { c: q[0], p: q[1], a: q[2], s: rotNomeCat(q[0], q[1], q[2], q[3]), ina: !!q[4] }; }); }
+  function rotInativa(c, p, a, s) { return rotLista().some(function (x) { return x.ina && x.c === c && x.p === p && x.a === a && x.s === s; }); }
+  function rotEstado(x) { var r = EST.feitos[chave(x.c, x.p, x.a, x.s)]; if (!r) return '○'; return r.estado && r.estado !== 'ok' ? '⚠️' : '✅'; }
+  function telaRotina() {
+    contagem().then(function () {
+      var l = rotLista(); if (!l.length) return; var old = $('rotOv'); if (old) old.remove();
+      var fundo = getComputedStyle(document.body).backgroundColor || '#fff', cor = getComputedStyle(document.body).color || '#111';
+      var ativos = l.filter(function (x) { return !x.ina; }), feitas = ativos.filter(function (x) { return rotEstado(x) !== '○'; }).length, at = ativos.filter(function (x) { return rotEstado(x) === '⚠️'; }).length;
+      var prox = ativos.filter(function (x) { return rotEstado(x) === '○'; })[0], grupos = '', g0 = '';
+      l.forEach(function (x, i) { var gk = x.p + ' · ' + x.a; if (gk !== g0) { g0 = gk; grupos += '<div style="margin:14px 0 4px;font-weight:800">' + esc(gk) + '</div>'; }
+        grupos += '<button type="button" data-i="' + i + '" style="display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid rgba(130,10,209,.14);background:transparent;color:inherit;font:inherit;padding:10px 2px;cursor:pointer' + (x.ina ? ';opacity:.5' : '') + '"><span>' + (x.ina ? '⏸' : rotEstado(x)) + '</span><b style="flex:1">' + esc(x.s) + '</b>' + (x.ina ? '<span style="font-size:12.5px">inativa</span>' : '') + '</button>'; });
+      var ov = document.createElement('div'); ov.id = 'rotOv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+      ov.style.cssText = 'position:fixed;inset:0;z-index:9998;background:rgba(20,10,30,.6);display:flex;align-items:flex-end;justify-content:center';
+      ov.innerHTML = '<div style="background:' + fundo + ';color:' + cor + ';width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))">' +
+        '<div style="font-size:18px;font-weight:800">📍 Sua rotina</div>' +
+        '<div style="margin:6px 0 8px;font-size:15px"><b>' + feitas + '/' + ativos.length + ' salas</b>' + (at ? ' · ⚠️ ' + at : '') + '</div>' +
+        '<div style="height:8px;border-radius:999px;background:rgba(130,10,209,.15);overflow:hidden"><div style="height:100%;width:' + (ativos.length ? Math.round(100 * feitas / ativos.length) : 0) + '%;background:#820AD1"></div></div>' +
+        (prox ? '<button type="button" id="rotProx" class="bt principal" style="width:100%;margin-top:12px">➡️ Próxima sala: ' + esc(prox.s) + ' (' + esc(prox.a) + ')</button>' : '<div style="margin-top:12px;padding:8px 10px;border-radius:10px;background:rgba(22,163,74,.12);color:#15803d;font-weight:700">Todas as salas da rotina estão feitas.</div>') +
+        grupos + '<div style="display:flex;gap:8px;margin-top:16px"><button type="button" id="rotFecha" class="bt" style="flex:1">Ver por andar</button></div></div>';
+      document.body.appendChild(ov);
+      var abre = function (x) { EST.cid = x.c; EST.pred = x.p; EST.andar = x.a; ov.remove(); try { telaLista(); } catch (e) {} abreSala(x.s); };
+      $('rotFecha').onclick = function () { ov.remove(); };
+      if ($('rotProx')) $('rotProx').onclick = function () { abre(prox); };
+      ov.addEventListener('click', function (ev) { if (ev.target === ov) { ov.remove(); return; } var b = ev.target.closest('button[data-i]'); if (b) abre(l[Number(b.dataset.i)]); });
+    });
+  }
+  setInterval(function () { try {
+    var tem = rotLista().length > 0, b = $('btRotina'), q = $('quem');
+    if (tem && !b && q) { b = document.createElement('button'); b.type = 'button'; b.id = 'btRotina'; b.className = 'bt principal'; b.textContent = '📍 Sua rotina'; b.style.cssText = 'margin-left:8px;padding:4px 12px;font-size:13px;min-height:0'; b.onclick = telaRotina; var sx = $('btSair'); q.parentNode.insertBefore(b, sx ? sx.nextSibling : q.nextSibling); }
+    if (!tem && b) b.remove();
+    var s = sessaoAtual(); var ocupado = $('rotOv') || $('revOv') || document.querySelector('.cx') || ($('sala') && $('sala').classList.contains('aberta'));
+    if (tem && s && ROT_AUTO !== s.id && !ocupado && $('topo') && !$('topo').hidden) { ROT_AUTO = s.id; telaRotina(); }
+  } catch (e) {} }, 2000);
 })();
 </script>
 </body>
