@@ -134,6 +134,18 @@ input[type=file]{display:none}
 .r2-atual { background: #820AD1; color: #fff; font: 800 11px ui-monospace, Menlo, monospace; padding: 3px 8px; border-radius: 6px; }
 .r2-fim { margin: 4px 0 10px; padding: 10px 12px; border-radius: 10px; background: rgba(22,163,74,.12); color: #15803d; font-weight: 700; }
 #rotCard { margin-bottom: 12px; } #rotCard .t { font-weight: 800; margin-bottom: 8px; }
+
+.r2-it.ocu { background: rgba(220,38,38,.08); border-color: rgba(220,38,38,.35); } .r2-it.ocu .r2-dot { background: #dc2626; }
+.r2-it.res { background: rgba(217,119,6,.10); border-color: rgba(217,119,6,.4); } .r2-it.res .r2-dot { background: #d97706; }
+.r2-it.man { background: rgba(130,10,209,.10); border-color: rgba(130,10,209,.45); } .r2-it.man .r2-dot { background: #820AD1; }
+.mcOv { position: fixed; inset: 0; z-index: 10070; background: rgba(20,10,30,.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.mcBx { background: var(--cartao); color: var(--tinta); border-radius: 16px; max-width: 560px; width: 100%; max-height: 90vh; overflow: auto; padding: 16px 18px; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+.mcBx h3 { margin: 0 0 8px; font-size: 18px; } .mcOp { display: block; width: 100%; text-align: left; border: 1px solid rgba(130,10,209,.3); background: transparent; color: inherit; border-radius: 12px; padding: 12px 14px; margin-top: 8px; font: inherit; cursor: pointer; }
+.mcOp b { display: block; font-size: 15px; } .mcOp small { opacity: .8; }
+.mcBx label { display: block; font-weight: 700; font-size: 13px; margin: 10px 0 4px; } .mcBx select, .mcBx input[type=text], .mcBx textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--linha); border-radius: 10px; padding: 10px; font: inherit; background: var(--cartao); color: var(--tinta); }
+.mcBx textarea { min-height: 80px; } .mcErr { color: #DC2626; font-weight: 700; font-size: 13px; margin-top: 8px; min-height: 1em; }
+.mcBts { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; } .mcBts button { border: 1px solid #820AD1; background: transparent; color: #820AD1; border-radius: 999px; padding: 10px 18px; font: inherit; font-weight: 800; cursor: pointer; } .mcBts button.pri { background: #820AD1; color: #fff; }
+.mcPv { position: relative; width: 72px; height: 72px; border-radius: 10px; overflow: hidden; } .mcPv img { width: 100%; height: 100%; object-fit: cover; } .mcPv button { position: absolute; top: 2px; right: 2px; border: 0; border-radius: 50%; width: 22px; height: 22px; background: rgba(0,0,0,.65); color: #fff; font-size: 13px; line-height: 22px; padding: 0; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -577,8 +589,8 @@ abreDB().then(function () { return Promise.all([kvGet('email'), kvGet('sessoes')
       var prox = ativos.filter(function (x) { return rotEstado(x) === '○'; })[0], pc = ativos.length ? Math.round(100 * feitas / ativos.length) : 0, h = '', g0 = '';
       var grupo = {}; l.forEach(function (x) { var k = x.p + '|' + x.a, o = grupo[k] || (grupo[k] = { t: 0, f: 0 }); if (!x.ina) { o.t++; if (rotEstado(x) !== '○') o.f++; } });
       l.forEach(function (x, i) { var gk = x.p + '|' + x.a; if (gk !== g0) { g0 = gk; h += '<div class="r2-gr">' + esc(x.p + ' · ' + x.a) + ' · ' + grupo[gk].f + ' de ' + grupo[gk].t + '</div>'; }
-        var st = x.ina ? 'ina' : ({ '✅': 'ok', '⚠️': 'amb', '○': '' })[rotEstado(x)], sub = x.ina ? 'Inativa' : ({ ok: 'Vistoriada', amb: 'Com ressalva', '': 'Pendente' })[st];
-        h += '<button type="button" data-i="' + i + '" class="r2-it ' + st + '"><span class="r2-dot"></span><span class="r2-ic">' + (st === 'ok' ? '✓' : (st === 'amb' ? '⚠' : '')) + '</span><span class="r2-tx"><b>' + esc(x.s) + '</b><small>' + sub + '</small></span>' + (prox === x ? '<span class="r2-atual">ATUAL</span>' : '') + '</button>'; });
+        var st = x.ina ? 'ina' : rotTipo(x), sub = x.ina ? 'Inativa' : ({ ok: 'Vistoriada', ocu: 'Sala ocupada', res: 'Acesso restrito', man: 'Manutenção', amb: 'Com ressalva', '': 'Pendente' })[st];
+        h += '<button type="button" data-i="' + i + '" class="r2-it ' + st + '"><span class="r2-dot"></span><span class="r2-ic">' + (st === 'ok' ? '✓' : (st && st !== 'ina' ? '•' : '')) + '</span><span class="r2-tx"><b>' + esc(x.s) + '</b><small>' + sub + '</small></span>' + (prox === x ? '<span class="r2-atual">ATUAL</span>' : '') + '</button>'; });
       var ov = document.createElement('div'); ov.id = 'rotOv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.className = 'r2-ov';
       ov.innerHTML = '<div class="r2-pg"><div class="r2-pill">▾ Rotina de hoje · ' + feitas + ' de ' + ativos.length + ' · ' + pc + '%</div>' +
         (prox ? '<button type="button" id="rotProx" class="s2-env">➡️ Próxima sala: ' + esc(prox.s) + ' (' + esc(prox.a) + ')</button>' : '<div class="r2-fim">✅ Todas as salas da rotina estão feitas.</div>') +
@@ -632,7 +644,7 @@ abreDB().then(function () { return Promise.all([kvGet('email'), kvGet('sessoes')
     h += '<textarea id="slCom" class="s2-com" rows="2" placeholder="' + esc(ph) + '">' + esc(A.comentario || '') + '</textarea>';
     h += '<button type="button" id="slEnviar" class="s2-env" data-a="enviar"' + (slPronto() ? '' : ' disabled') + '>' + esc({ normal: 'Enviar', ocupada: 'Registrar sala ocupada', restrito: 'Registrar Acesso Restrito - Não Vistoriado', manutencao: 'Enviar manutenção' }[m]) + '</button>';
     if (m === 'normal') h += '<button type="button" class="s2-b s2-verm" data-a="modo" data-m="ocupada">Sala ocupada</button><button type="button" class="s2-b s2-lar" data-a="modo" data-m="restrito">Acesso restrito</button>' +
-      '<button type="button" class="s2-b s2-rox" data-a="modo" data-m="manutencao">Precisa de manutenção (bloqueio de sala)</button><button type="button" class="s2-b s2-cont" data-a="reparo">🛠️ Funciona, mas precisa de reparo</button>';
+      '<button type="button" class="s2-b s2-rox" data-a="mc">Precisa de manutenção (bloqueio de sala)</button>';
     h += '<div class="s2-sep">Sala já vistoriada hoje?</div><button type="button" class="s2-b s2-cont" data-a="coment">💬 Enviar só comentário</button>';
     cont.innerHTML = h;
   }
@@ -647,6 +659,7 @@ abreDB().then(function () { return Promise.all([kvGet('email'), kvGet('sessoes')
     if (a === 'cam') return slFoto(b.dataset.t, false);
     if (a === 'gal') return slFoto(b.dataset.t, true);
     if (a === 'cod') { var c = b.dataset.c; if (!c) { caixa({ titulo: 'Códigos indisponíveis', msg: 'Os códigos ainda não foram configurados ou carregados. Use o botão 🔑 Códigos.' }); return; } return codCopia(c, b); }
+    if (a === 'mc') return mcMenu();
     if (a === 'modo') { A.modo = b.dataset.m; if (A.modo === 'restrito' && !A.comentario) A.comentario = TXT_REST; pintaSala(); $('sala').scrollTop = 0; return; }
     if (a === 'normal') { if (A.comentario === TXT_REST) A.comentario = ''; A.modo = 'normal'; pintaSala(); return; }
     if (a === 'chipm') { var v = b.dataset.v, i = A.chipsM.indexOf(v); if (i >= 0) A.chipsM.splice(i, 1); else A.chipsM.push(v); pintaSala(); return; }
@@ -682,6 +695,55 @@ abreDB().then(function () { return Promise.all([kvGet('email'), kvGet('sessoes')
     if (app && tem && !card && $('topo') && !$('topo').hidden && !$('lEntrar')) { var d = document.createElement('div'); d.id = 'rotCard'; d.className = 'bloco'; d.innerHTML = '<div class="t">Sua rotina de hoje</div><button type="button" class="s2-env" style="margin-top:0">Abrir rotina de hoje →</button>'; d.querySelector('button').onclick = telaRotina; app.insertBefore(d, app.firstChild); }
     if (card && !tem) card.remove();
   } catch (e) {} }, 500);
+
+  /* ===== Manutenção: submenu de classificação igual ao da produção ===== */
+  var MC_CL = [
+    { c: 'REPARO', t: 'Reparo', d: 'Coisas pequenas: reiniciar equipamento, trocar cabo de rede, alinhar TV.', foto: false },
+    { c: 'AJUSTE DE PARAMETRIZAÇÃO', t: 'Ajuste de parametrização', d: 'Configuração do Q-SYS, enquadramento da Scribe e afins.', foto: false },
+    { c: 'TROCA DE EQUIPAMENTO', t: 'Troca de equipamento', d: 'TV, barra de conferência, Tap IP, Tap Scheduler, Scribe, Mic pod, Sight… Precisa de foto e do nº do ativo.', foto: true, troca: true },
+    { c: 'OUTROS TIMES', t: 'Outros times', d: 'Fora do escopo A&V: rede fora do ar, tomada sem energia…', foto: true } ];
+  var MC_EQ = ['TV', 'Barra de conferência', 'Tap IP', 'Tap Scheduler', 'Scribe', 'Botão da Scribe', 'Mic pod', 'Sight', 'Outro'];
+  function rotTipo(x) { var r = EST.feitos[chave(x.c, x.p, x.a, x.s)]; if (!r) return ''; return ({ ok: 'ok', reparo: 'ok', ocupada: 'ocu', restrito: 'res', manutencao: 'man' })[r.estado] || 'amb'; }
+  function mcAbre(html) { var ov = document.createElement('div'); ov.className = 'mcOv'; ov.innerHTML = '<div class="mcBx" role="dialog" aria-modal="true">' + html + '</div>'; document.body.appendChild(ov); return ov; }
+  function mcMenu() {
+    if (!ATUAL) return; if (!sessaoAtual()) { fechaSala(); telaLogin(true); return; }
+    var ov = mcAbre('<h3>🛠 Qual tipo de manutenção?</h3>' + MC_CL.map(function (cl, i) { return '<button type="button" class="mcOp" data-i="' + i + '"><b>' + esc(cl.t) + '</b><small>' + esc(cl.d) + '</small></button>'; }).join('') + '<div class="mcBts"><button type="button" data-a="x">Cancelar</button></div>');
+    ov.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.a === 'x') { ov.remove(); return; } if (b.dataset.i != null) { ov.remove(); mcForm(MC_CL[Number(b.dataset.i)]); } });
+  }
+  function mcForm(cl) {
+    var fotos = [], ov = mcAbre('<h3>🛠 ' + esc(cl.t) + '</h3><p style="margin:0;font-size:13px;opacity:.85">' + esc(cl.d) + '</p>' +
+      (cl.troca ? '<label>Equipamento</label><select id="mcEq"><option value="">— escolha —</option>' + MC_EQ.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select><label>Nº do ativo com defeito (baixa)</label><input type="text" id="mcAt" placeholder="Ex.: 123456" maxlength="40"><label style="font-weight:600"><input type="checkbox" id="mcIn"> Agendar interdição da sala para a troca</label>' : '') +
+      '<label>O que aconteceu</label><textarea id="mcTx" maxlength="400" placeholder="Descreva o problema e o que já foi feito"></textarea>' +
+      '<label>Foto de evidência ' + (cl.foto ? '<span style="color:#DC2626">(obrigatória)</span>' : '(opcional)') + '</label><input type="file" id="mcFt" accept="image/*" multiple hidden><button type="button" class="mcOp" data-a="foto" style="text-align:center;font-weight:700">📷 Tirar ou escolher foto</button><div id="mcPvs" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"></div>' +
+      '<div class="mcErr" id="mcEr"></div><div class="mcBts"><button type="button" data-a="volta">Voltar</button><button type="button" class="pri" data-a="ok">Confirmar</button></div>');
+    var bx = ov.firstChild, pinta = function () { bx.querySelector('#mcPvs').innerHTML = fotos.map(function (x, i) { return '<div class="mcPv"><img alt="" src="' + x.d + '"><button type="button" data-rm="' + i + '" aria-label="Remover foto">×</button></div>'; }).join(''); };
+    bx.querySelector('#mcFt').onchange = function () { var arqs = Array.prototype.slice.call(this.files || []); this.value = ''; var s = sessaoAtual(); if (!s) { ov.remove(); fechaSala(); telaLogin(true); return; }
+      arqs.forEach(function (a) { comprime(a).then(function (d) { fotos.push({ d: d, t: Date.now(), tArq: a.lastModified || null, sessao: s.id }); pinta(); }).catch(function () { bx.querySelector('#mcEr').textContent = 'Não deu para usar uma das fotos. Tente de novo.'; }); }); };
+    ov.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.rm != null) { fotos.splice(Number(b.dataset.rm), 1); pinta(); return; }
+      if (b.dataset.a === 'foto') { bx.querySelector('#mcFt').click(); return; }
+      if (b.dataset.a === 'volta') { ov.remove(); mcMenu(); return; }
+      if (b.dataset.a !== 'ok') return;
+      var er = bx.querySelector('#mcEr'), tx = String(bx.querySelector('#mcTx').value || '').trim(), eq = cl.troca ? bx.querySelector('#mcEq').value : '', at = cl.troca ? String(bx.querySelector('#mcAt').value || '').trim() : '', inn = cl.troca && bx.querySelector('#mcIn').checked;
+      if (tx.length < 10) { er.textContent = 'Descreva o problema (mínimo 10 caracteres).'; return; }
+      if (cl.troca && !eq) { er.textContent = 'Escolha o equipamento.'; return; }
+      if (cl.troca && !at) { er.textContent = 'Informe o nº do ativo com defeito.'; return; }
+      if (cl.foto && !fotos.length) { er.textContent = 'A foto de evidência é obrigatória nesta classificação.'; return; }
+      var desc = '[' + cl.c + '] ' + (eq ? eq + ' · ' : '') + (at ? 'ativo ' + at + ' · ' : '') + (inn ? 'agendar interdição · ' : '') + tx + (fotos.length ? ' · 📎 ' + fotos.length + ' foto(s)' : '');
+      var s = sessaoAtual(); if (!s) { ov.remove(); fechaSala(); telaLogin(true); return; }
+      var A = ATUAL, reg = { k: A.k, dia: A.dia, cidade: A.cidade, predio: A.predio, andar: A.andar, sala: A.sala, estado: 'manutencao', comentario: desc, fotos: {}, t: Date.now(), sessao: s.id };
+      fotos.slice(0, 10).forEach(function (x, i) { reg.fotos['EV' + (i + 1)] = x; });
+      ov.remove(); mcDepois(reg); });
+  }
+  function mcDepois(reg) {
+    salaSet(reg).then(function () { fechaSala(); contagem().then(function () {
+        var naRot = rotLista().some(function (x) { return !x.ina && x.c === reg.cidade && x.p === reg.predio && x.a === reg.andar && x.s === reg.sala; });
+        var prox = rotLista().filter(function (x) { return !x.ina && rotEstado(x) === '○'; })[0];
+        caixa({ titulo: 'Manutenção registrada', msg: 'Ela vai no pacote para a revisão. Depois da aprovação, o chamado segue para a manutenção.' });
+        if (naRot && prox) { EST.cid = prox.c; EST.pred = prox.p; EST.andar = prox.a; try { telaLista(); } catch (e) {} abreSala(prox.s); }
+        else if (naRot) { try { telaLista(); } catch (e) {} telaRotina(); } else telaLista(); }); })
+      .catch(function () { caixa({ titulo: 'O aparelho está sem espaço', msg: 'Gere o pacote agora para não perder as salas feitas.' }); });
+  }
 })();
 </script>
 </body>
