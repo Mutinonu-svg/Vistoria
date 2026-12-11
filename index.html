@@ -407,6 +407,40 @@ abreDB().then(function () { return Promise.all([kvGet('email'), kvGet('sessoes')
   EST.email = v[0] || ''; EST.sessoes = v[1] || [];
   if (sessaoAtual()) telaLista(); else telaLogin(!!EST.email);
 });
+
+  /* ===== Revisar vistoria (antes de gerar o pacote, como o "Finalizar vistoria" do app) ===== */
+  var REV_ROT = { ok: 'Funcionando', reparo: 'Reparo', manutencao: 'Manutenção', ocupada: 'Ocupada', restrito: 'Sem acesso' }, REV_LIBERA = false;
+  function revisarVistoria(comPacote) {
+    contagem().then(function (rs) {
+      var h = hoje() + '|', andares = {}, n = { ok: 0, at: 0, x: 0 }, lista = '';
+      rs.forEach(function (r) { if (String(r.k).indexOf(h) !== 0) return; var p = String(r.k).split('|'); andares[p[1] + '|' + p[2] + '|' + p[3]] = 1; });
+      Object.keys(andares).forEach(function (a) { var p = a.split('|'), salas = ((CAT[p[0]] || {})[p[1]] || {})[p[2]] || [];
+        lista += '<div style="margin:14px 0 4px;font-weight:800">' + esc(p[1] + ' · ' + p[2]) + '</div>';
+        salas.forEach(function (s) { var r = EST.feitos[chave(p[0], p[1], p[2], s)], e, nota = '';
+          if (!r) { e = '❌'; n.x++; nota = 'não vistoriada · toque para abrir'; }
+          else if (r.estado && r.estado !== 'ok') { e = '⚠️'; n.at++; nota = REV_ROT[r.estado] || r.estado; }
+          else { e = '✅'; n.ok++; }
+          lista += '<button type="button" data-a="' + esc(a) + '" data-s="' + esc(s) + '" style="display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid rgba(130,10,209,.14);background:transparent;color:inherit;font:inherit;padding:10px 2px;cursor:pointer"><span>' + e + '</span><b style="flex:1">' + esc(s) + '</b>' + (nota ? '<span style="opacity:.7;font-size:13px">' + esc(nota) + '</span>' : '') + '</button>'; }); });
+      var fundo = getComputedStyle(document.body).backgroundColor || '#fff', cor = getComputedStyle(document.body).color || '#111';
+      var ov = document.createElement('div'); ov.id = 'revOv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+      ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(20,10,30,.6);display:flex;align-items:flex-end;justify-content:center';
+      var vazio = !Object.keys(andares).length;
+      ov.innerHTML = '<div style="background:' + fundo + ';color:' + cor + ';width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))">' +
+        '<div style="font-size:18px;font-weight:800">📋 Revisar vistoria</div>' +
+        (vazio ? '<p style="opacity:.8">Nenhuma sala registrada hoje.</p>' :
+          '<div style="margin:6px 0 2px;font-size:15px">✅ ' + n.ok + ' · ⚠️ ' + n.at + ' · ❌ ' + n.x + '</div>' +
+          (n.x ? '<div style="margin:6px 0;padding:8px 10px;border-radius:10px;background:rgba(220,38,38,.1);color:#b91c1c;font-weight:700;font-size:14px">Faltam ' + n.x + ' sala(s) nos andares que você começou. Toque numa ❌ para fazer.</div>' : '<div style="margin:6px 0;padding:8px 10px;border-radius:10px;background:rgba(22,163,74,.12);color:#15803d;font-weight:700;font-size:14px">Todas as salas dos andares que você começou estão feitas.</div>') +
+          '<div style="opacity:.7;font-size:12.5px">Mostra os andares em que você registrou alguma sala hoje.</div>' + lista) +
+        '<div style="display:flex;gap:8px;margin-top:16px"><button type="button" id="revVoltar" class="bt" style="flex:1">Voltar e completar</button>' +
+        (comPacote && !vazio ? '<button type="button" id="revGerar" class="bt principal" style="flex:1">' + (n.x ? 'Gerar mesmo assim' : 'Gerar pacote') + '</button>' : '') + '</div></div>';
+      document.body.appendChild(ov);
+      $('revVoltar').onclick = function () { ov.remove(); };
+      ov.addEventListener('click', function (ev) { if (ev.target === ov) { ov.remove(); return; } var b = ev.target.closest('button[data-s]'); if (!b) return; var p = b.dataset.a.split('|'); EST.cid = p[0]; EST.pred = p[1]; EST.andar = p[2]; ov.remove(); abreSala(b.dataset.s); });
+      var g = $('revGerar'); if (g) g.onclick = function () { ov.remove(); REV_LIBERA = true; try { $('btPacote').click(); } finally { REV_LIBERA = false; } };
+    }).catch(function () { if (comPacote) { REV_LIBERA = true; try { $('btPacote').click(); } finally { REV_LIBERA = false; } } });   /* se a revisão falhar, o pacote sai como antes */
+  }
+  document.addEventListener('click', function (ev) { var b = ev.target && ev.target.closest && ev.target.closest('#btPacote'); if (!b || REV_LIBERA) return; ev.preventDefault(); ev.stopPropagation(); try { revisarVistoria(true); } catch (e) { REV_LIBERA = true; try { b.click(); } finally { REV_LIBERA = false; } } }, true);
+  (function () { var rod = $('rodape'), pk = $('btPacote'); if (!rod || !pk || $('btRevisar')) return; var b = document.createElement('button'); b.type = 'button'; b.className = 'bt'; b.id = 'btRevisar'; b.textContent = '📋 Revisar vistoria'; b.style.marginRight = '8px'; b.onclick = function () { revisarVistoria(false); }; rod.insertBefore(b, pk); })();
 })();
 </script>
 </body>
