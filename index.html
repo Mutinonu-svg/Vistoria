@@ -504,6 +504,19 @@ abreDB().then(function () { return Promise.all([kvGet('email'), kvGet('sessoes')
   }
   setInterval(function () { try { escCarrega(); escChip(); } catch (e) {} }, 4000);
   window.addEventListener('online', function () { ESC_TENTOU = ''; });
+
+  /* ===== Sair (encerra a sessão na hora; o que já foi feito fica guardado no aparelho) ===== */
+  function sairApp() {
+    caixa({ titulo: 'Sair do app?', msg: 'O que você já fez fica guardado no aparelho. Para voltar, digite a senha de novo.', sim: 'Sair', nao: 'Cancelar', perigo: true, aoSim: function () {
+      var s = EST.sessoes[EST.sessoes.length - 1]; if (s && Date.now() < s.fim) s.fim = Date.now();
+      try { kvSet('sessoes', EST.sessoes); } catch (e) {}
+      SENHA_MEM = '';
+      try { fechaSala(); } catch (e) {}
+      telaLogin(true);
+      try { var h = document.querySelector('.login h2'), p = document.querySelector('.login p'); if (h) h.textContent = 'Você saiu'; if (p) p.textContent = 'Digite a senha para entrar de novo. O que você já fez está guardado.'; } catch (e) {}
+    } });
+  }
+  (function () { var q = $('quem'); if (!q || $('btSair')) return; var b = document.createElement('button'); b.type = 'button'; b.id = 'btSair'; b.className = 'bt sec'; b.textContent = 'Sair'; b.style.cssText = 'margin-left:8px;padding:4px 12px;font-size:13px;min-height:0'; b.onclick = sairApp; q.parentNode.insertBefore(b, q.nextSibling); })();
 })();
 </script>
 </body>
