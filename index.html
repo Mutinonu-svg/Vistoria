@@ -335,11 +335,12 @@ function relogio() {
   if (!EST.email) return;
   if (!s) { if (!$('topo').hidden) { fechaSala(); telaLogin(true); } return; }
   var resta = s.fim - Date.now(), min = Math.ceil(resta / 60000);
-  info.textContent = 'Sessão: ' + (min >= 60 ? Math.floor(min / 60) + 'h' + ('0' + (min % 60)).slice(-2) : min + ' min');
+  var rs = Math.max(0, resta), hh = Math.floor(rs / 3600000), mm = Math.floor(rs % 3600000 / 60000), ss = Math.floor(rs % 60000 / 1000);
+  info.textContent = '⏱ Sessão ' + hh + ':' + ('0' + mm).slice(-2) + ':' + ('0' + ss).slice(-2);   /* igual ao app de produção */
   info.className = 'sessao' + (resta <= AVISO_MS ? ' alerta' : '');
   if (resta <= AVISO_MS && !avisou) { avisou = true; caixa({ titulo: 'Sua sessão termina em ' + min + ' min', msg: 'Depois disso, é só digitar a senha de novo. Nada do que você fez será perdido.', sim: 'Entendi' }); }
 }
-setInterval(relogio, 20000);
+setInterval(relogio, 1000);
 
 /* ===== Lista de salas ===== */
 function contagem() {
