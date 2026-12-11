@@ -441,6 +441,35 @@ abreDB().then(function () { return Promise.all([kvGet('email'), kvGet('sessoes')
   }
   document.addEventListener('click', function (ev) { var b = ev.target && ev.target.closest && ev.target.closest('#btPacote'); if (!b || REV_LIBERA) return; ev.preventDefault(); ev.stopPropagation(); try { revisarVistoria(true); } catch (e) { REV_LIBERA = true; try { b.click(); } finally { REV_LIBERA = false; } } }, true);
   (function () { var rod = $('rodape'), pk = $('btPacote'); if (!rod || !pk || $('btRevisar')) return; var b = document.createElement('button'); b.type = 'button'; b.className = 'bt'; b.id = 'btRevisar'; b.textContent = '📋 Revisar vistoria'; b.style.marginRight = '8px'; b.onclick = function () { revisarVistoria(false); }; rod.insertBefore(b, pk); })();
+
+  /* ===== Códigos Meet e Zoom: cifrados com a senha do app; decifrados só na memória, depois do login ===== */
+  var CODS_CIFRADO = '';   /* gerado pelo admin no app principal: Códigos Meet e Zoom > Exportar para o app offline */
+  var SENHA_MEM = '';
+  document.addEventListener('click', function (ev) { var b = ev.target && ev.target.closest && ev.target.closest('#lEntrar'); if (!b) return; var s = $('lSenha'); if (s && s.value) SENHA_MEM = s.value; }, true);
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && ev.target && ev.target.id === 'lSenha' && ev.target.value) SENHA_MEM = ev.target.value; }, true);
+  function codB64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function codDecifra(senha) { var p = String(CODS_CIFRADO).split('.'); if (p.length !== 4 || p[0] !== 'v1') return Promise.reject(new Error('formato')); var enc = new TextEncoder();
+    return crypto.subtle.importKey('raw', enc.encode(senha), 'PBKDF2', false, ['deriveKey']).then(function (k) { return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: codB64(p[1]), iterations: 310000, hash: 'SHA-256' }, k, { name: 'AES-GCM', length: 256 }, false, ['decrypt']); })
+      .then(function (key) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: codB64(p[2]) }, key, codB64(p[3])); }).then(function (buf) { return JSON.parse(new TextDecoder().decode(buf)); }); }
+  function codCopia(txt, bt) { var ok = function () { bt.textContent = '✔ Copiado'; setTimeout(function () { bt.textContent = '📋 Copiar'; }, 2000); };
+    var velho = function () { var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} ta.remove(); ok(); };
+    try { navigator.clipboard.writeText(txt).then(ok, velho); } catch (e) { velho(); } }
+  function mostraCodigos() {
+    var fundo = getComputedStyle(document.body).backgroundColor || '#fff', cor = getComputedStyle(document.body).color || '#111';
+    var ov = document.createElement('div'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(20,10,30,.6);display:flex;align-items:center;justify-content:center;padding:16px';
+    ov.innerHTML = '<div style="background:' + fundo + ';color:' + cor + ';width:100%;max-width:460px;border-radius:18px;padding:18px"><div style="font-size:18px;font-weight:800;margin-bottom:8px">🔑 Códigos Meet e Zoom</div><div id="codCorpo">Abrindo…</div><div style="text-align:right;margin-top:14px"><button type="button" class="bt" id="codFecha">Fechar</button></div></div>';
+    document.body.appendChild(ov); $('codFecha').onclick = function () { ov.remove(); }; ov.addEventListener('click', function (ev) { if (ev.target === ov) ov.remove(); });
+    var C = $('codCorpo');
+    var pede = function (msg) { C.innerHTML = (msg ? '<p class="erro" style="margin:0 0 8px">' + esc(msg) + '</p>' : '<p style="margin:0 0 8px;opacity:.8">Digite a senha do app para ver os códigos.</p>') + '<input class="campo" id="codSenha" type="password" inputmode="numeric" autocomplete="current-password"><button class="bt principal" id="codAbrir" type="button" style="width:100%;margin-top:8px">Abrir</button>';
+      $('codAbrir').onclick = function () { var v = $('codSenha').value; if (!v) return; SENHA_MEM = v; abre(); }; };
+    var abre = function () { C.textContent = 'Abrindo…'; codDecifra(SENHA_MEM).then(function (l) {
+        C.innerHTML = (l || []).map(function (x, i) { return '<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(130,10,209,.15)"><div style="flex:1"><div style="font-size:13px;opacity:.75">' + esc(x.plat) + '</div><div style="font-family:ui-monospace,Menlo,monospace;font-size:20px;font-weight:800;letter-spacing:1px" translate="no">' + esc(x.cod) + '</div></div><button type="button" class="bt" data-i="' + i + '">📋 Copiar</button></div>'; }).join('') || 'Nenhum código.';
+        C.onclick = function (ev) { var b = ev.target.closest('button[data-i]'); if (b) codCopia(l[Number(b.dataset.i)].cod, b); }; })
+      .catch(function () { SENHA_MEM = ''; pede('Senha incorreta. Tente de novo.'); }); };
+    if (!CODS_CIFRADO) { C.innerHTML = '<p style="margin:0;opacity:.85">Os códigos ainda não foram configurados neste app. Peça ao líder ou ao revisor.</p>'; return; }
+    if (!SENHA_MEM) pede(''); else abre();
+  }
+  (function () { var rod = $('rodape'), ref = $('btRevisar') || $('btPacote'); if (!rod || !ref || $('btCodigos')) return; var b = document.createElement('button'); b.type = 'button'; b.className = 'bt'; b.id = 'btCodigos'; b.textContent = '🔑 Códigos'; b.style.marginRight = '8px'; b.onclick = mostraCodigos; rod.insertBefore(b, ref); })();
 })();
 </script>
 </body>
